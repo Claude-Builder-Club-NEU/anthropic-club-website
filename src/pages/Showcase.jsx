@@ -7,7 +7,7 @@ import ShowcaseForm from "../components/ShowcaseForm";
  *
  * Chromeless for the same reasons as /featureme (see the header of
  * pages/FeatureMe.jsx): the flow's nav chevrons and progress rail are fixed to
- * the viewport and would sit on the footer and the sticky CTA inside Layout.
+ * the viewport and would sit on the footer inside Layout.
  * Close goes to /events, since the showcase is an event and that is where
  * people find it.
  */

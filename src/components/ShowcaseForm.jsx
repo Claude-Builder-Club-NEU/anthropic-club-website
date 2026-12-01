@@ -352,7 +352,7 @@ const ShowcaseForm = () => {
           with your project name, a link, and a line on how it uses Claude.
         </p>
         <div className="pf-actions">
-          <Link className="btn btn--primary" to="/events">
+          <Link className="btn btn--coral" to="/events">
             See what is coming up
           </Link>
         </div>
@@ -378,10 +378,10 @@ const ShowcaseForm = () => {
           {normalizeEmail(values.email)} before {SHOWCASE_DATE}.
         </p>
         <div className="pf-actions">
-          <Link className="btn btn--primary" to="/events">
+          <Link className="btn btn--coral" to="/events">
             See what is coming up
           </Link>
-          <Link className="btn btn--secondary" to="/">
+          <Link className="text-link" to="/">
             Back to the club site
           </Link>
         </div>
@@ -405,7 +405,7 @@ const ShowcaseForm = () => {
         <div className="pf-actions">
           <button
             type="button"
-            className="btn btn--primary"
+            className="btn btn--coral"
             onClick={start}
             ref={startRef}
           >
@@ -579,7 +579,7 @@ const ShowcaseForm = () => {
           )}
 
           <div className="pf-actions">
-            <button type="submit" className="btn btn--primary" disabled={sending}>
+            <button type="submit" className="btn btn--coral" disabled={sending}>
               {isLast ? (sending ? "Sending…" : "Send it") : "OK"}
             </button>
 
