@@ -16,8 +16,9 @@
  *   project       what it is called
  *   summary       one line: what it does and how it uses Claude
  *   stage         how far along it is (pick one)
- *   link          a GitHub repo or other link, REQUIRED here (optional on
- *                 /featureme), because a showcase entry is something to look at
+ *   link          REQUIRED (optional on /featureme): a GitHub repo, a YouTube
+ *                 video, or a picture or PDF explaining it, shared as a link
+ *                 (Google Drive etc). Any http/https URL is accepted.
  *   present       whether they will present it at the showcase
  *
  * OPTION KEYS ARE STORED, LABELS ARE RENDERED. Improve a label freely; changing
@@ -112,7 +113,7 @@ export function validateSummary(v) {
 /** Required here, unlike /featureme. Same http/https-only rules otherwise. */
 export function validateShowcaseLink(v) {
   if (!(v || "").trim()) {
-    return "Paste a link to the GitHub repo, a demo, or the live site.";
+    return "Paste a link to a GitHub repo, a YouTube video, or a picture or PDF.";
   }
   return validateLink(v);
 }
@@ -127,7 +128,7 @@ const REASONS = {
   summary_required: "Tell us in one line what it does and how it uses Claude.",
   summary_too_long: `Please trim this to ${SUMMARY_MAX} characters or fewer.`,
   stage_required: "Pick how far along it is.",
-  link_required: "Paste a link to the GitHub repo, a demo, or the live site.",
+  link_required: "Paste a link to a GitHub repo, a YouTube video, or a picture or PDF.",
   link_invalid: "Please use a link that starts with http:// or https://.",
   link_too_long: "Please use a shorter link.",
   present_required: "Let us know if you'll present.",

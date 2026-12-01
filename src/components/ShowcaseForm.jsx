@@ -74,10 +74,10 @@ const STEPS = [
   {
     name: "link",
     question: "Where can we see it?",
-    hint: "A GitHub repo, a demo video, or the live site. Paste the whole link, starting with https://.",
+    hint: "A GitHub repo, a YouTube video, or a picture or PDF that explains it (a Google Drive link works). Paste the whole link, starting with https://.",
     type: "url",
     autoComplete: "off",
-    placeholder: "https://github.com/...",
+    placeholder: "https://",
     validate: validateShowcaseLink,
   },
   {
