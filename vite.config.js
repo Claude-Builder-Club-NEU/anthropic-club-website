@@ -4,6 +4,14 @@ import react from "@vitejs/plugin-react";
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  // The build's clock, rounded down to the hour so the client build and the
+  // SSR build (separate processes) share it. See useEventClock in
+  // src/lib/events.js.
+  define: {
+    __BUILD_TIME__: JSON.stringify(
+      new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000).toISOString()
+    ),
+  },
   /**
    * Absolute asset paths, which is Vite's default and the correct setting for
    * a site served from a domain root.

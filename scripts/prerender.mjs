@@ -27,7 +27,7 @@ async function main() {
   }
 
   const template = readFileSync(join(DIST, "index.html"), "utf8");
-  const { render, ROUTES, headFor, SITE_ORIGIN } = await import(
+  const { render, ROUTES, headFor, servedPath, SITE_ORIGIN } = await import(
     pathToFileURL(SSR_ENTRY).href
   );
 
@@ -90,7 +90,7 @@ async function main() {
         (r) =>
           // Child order is fixed by the sitemap schema: loc, lastmod,
           // changefreq, priority. A validator rejects them out of order.
-          `  <url>\n    <loc>${SITE_ORIGIN}${r.path}</loc>\n` +
+          `  <url>\n    <loc>${SITE_ORIGIN}${servedPath(r.path)}</loc>\n` +
           (r.lastmod ? `    <lastmod>${r.lastmod}</lastmod>\n` : "") +
           `    <changefreq>${changefreq(r)}</changefreq>\n` +
           `    <priority>${priority(r)}</priority>\n  </url>`

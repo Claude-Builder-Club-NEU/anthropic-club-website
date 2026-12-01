@@ -107,5 +107,14 @@ export async function rpc(fn, args = {}, options = {}) {
     );
   }
 
-  return res.json();
+  // A void function answers 204 with an empty body, and a proxy or captive
+  // portal can answer 200 with HTML. Neither should surface as a raw
+  // SyntaxError: empty means null, anything unparseable is a BackendError.
+  const text = await res.text().catch(() => "");
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch (cause) {
+    throw new BackendError("Unexpected response from the server.", cause);
+  }
 }

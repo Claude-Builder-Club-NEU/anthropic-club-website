@@ -18,7 +18,7 @@ export default defineConfig([
     ],
     languageOptions: {
       ecmaVersion: 2020,
-      globals: globals.browser,
+      globals: { ...globals.browser, __BUILD_TIME__: "readonly" },
       parserOptions: {
         ecmaVersion: "latest",
         ecmaFeatures: { jsx: true },
@@ -47,8 +47,15 @@ export default defineConfig([
     rules: { "react-refresh/only-export-components": "off" },
   },
   {
-    // Build scripts run in Node, not the browser.
-    files: ["scripts/**/*.mjs"],
-    languageOptions: { globals: globals.node },
+    // Node code: build scripts, the Netlify functions (which hold the Stripe
+    // and Supabase keys) and the database tests. This block used to set only
+    // globals, which left every .mjs file with no rules at all.
+    files: ["scripts/**/*.mjs", "netlify/**/*.mjs", "supabase/**/*.mjs"],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "module",
+      globals: globals.node,
+    },
   },
 ]);

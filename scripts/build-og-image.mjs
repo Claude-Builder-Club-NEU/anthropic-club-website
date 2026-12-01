@@ -10,7 +10,17 @@
  * work on every deploy.
  */
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+
+// public/og.png is now the CBC Northeastern badge share image (Dec 2026),
+// rendered outside this script. This script still draws the older wordmark
+// card, so it refuses to overwrite the new image unless asked to.
+if (!process.argv.includes("--force")) {
+  console.error(
+    "build-og-image: public/og.png is the badge share image now; pass --force to replace it with the old wordmark card."
+  );
+  process.exit(1);
+}
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";

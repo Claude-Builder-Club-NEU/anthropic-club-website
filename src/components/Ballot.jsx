@@ -211,7 +211,7 @@ const Ballot = ({ poll }) => {
           The ballot needs its database credentials before it can record
           anything. Nothing you enter here would be counted.
         </p>
-        <Link className="btn btn--secondary" to="/polls">
+        <Link className="btn btn--coral" to="/polls">
           Back to polls
         </Link>
       </div>
@@ -266,7 +266,7 @@ const Ballot = ({ poll }) => {
           <Link className="btn btn--coral" to="/events">
             View calendar
           </Link>
-          <Link className="btn btn--secondary" to="/polls">
+          <Link className="btn btn--coral" to="/polls">
             Back to polls
           </Link>
         </div>

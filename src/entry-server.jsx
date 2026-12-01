@@ -24,4 +24,4 @@ export function render(url) {
  * importing src/lib/seo.js with bare Node, which cannot resolve Vite's
  * extensionless import paths.
  */
-export { ROUTES, headFor, SITE_ORIGIN } from "./lib/seo";
+export { ROUTES, headFor, servedPath, SITE_ORIGIN } from "./lib/seo";

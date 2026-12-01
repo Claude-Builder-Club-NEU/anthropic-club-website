@@ -1,0 +1,56 @@
+# Lint and the database tests, on every pull request and every push to main.
+#
+# WHY THIS EXISTS
+# Netlify runs only `npm run build`, so before this nothing ran the linter or
+# the PGlite suites that prove the row-level security and the public database
+# functions behave. A change to supabase/*.sql or to the Netlify functions could
+# reach production without a single test running.
+#
+# It does not build or deploy: Netlify does that. The database tests run
+# against an in-process Postgres (PGlite), so no secrets or network are needed.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Signups and check-in database tests
+        run: npm run test:db
+
+      - name: NYC signups database tests
+        run: npm run test:nyc-db
+
+      - name: Hackathon database tests
+        run: npm run test:hackathon-db
+
+      - name: Calendar import tests
+        run: node scripts/fetch-events.test.mjs
+
+      - name: Polls database tests
+        run: npm run test:polls-db

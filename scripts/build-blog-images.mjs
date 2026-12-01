@@ -86,10 +86,9 @@ async function main() {
   try {
     ({ default: sharp } = await import("sharp"));
   } catch {
-    console.warn(
-      "[blog-images] sharp is not installed; skipping. Run: npm i -D sharp"
-    );
-    return;
+    // The outputs are gitignored and only made here, so skipping would ship
+    // a site with missing images behind a green build.
+    throw new Error("sharp is not installed. Run: npm i -D sharp");
   }
 
   let made = 0;
@@ -175,6 +174,8 @@ async function main() {
 }
 
 main().catch((err) => {
-  // Image processing must not break a deploy.
-  console.warn(`[blog-images] skipped: ${err.message}`);
+  // Fail the build: these images are not committed, so a skipped run means a
+  // deploy with broken images on the pages that use them.
+  console.error(`[blog-images] failed: ${err.message}`);
+  process.exitCode = 1;
 });

@@ -180,10 +180,10 @@ const NycJoinForm = () => {
           then, see what the club is up to.
         </p>
         <div className="pf-actions">
-          <Link className="btn btn--primary" to="/events">
+          <Link className="btn btn--coral" to="/events">
             See the calendar
           </Link>
-          <Link className="btn btn--secondary" to="/">
+          <Link className="btn btn--coral" to="/">
             Back to the homepage
           </Link>
         </div>
@@ -204,7 +204,7 @@ const NycJoinForm = () => {
         <div className="pf-actions">
           <button
             type="button"
-            className="btn btn--primary"
+            className="btn btn--coral"
             onClick={start}
             ref={startRef}
           >
@@ -324,7 +324,7 @@ const NycJoinForm = () => {
           )}
 
           <div className="pf-actions">
-            <button type="submit" className="btn btn--primary" disabled={sending}>
+            <button type="submit" className="btn btn--coral" disabled={sending}>
               {isLast ? (sending ? "Sending…" : "Count me in") : "OK"}
             </button>
             <span className="pf-kbd">

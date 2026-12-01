@@ -5,6 +5,8 @@ import {
   formatEventTimeRange,
   rsvpLabel,
   statusOf,
+  EVENT_TZ,
+  eventDay,
 } from "../lib/events";
 import { LUMA_URL } from "../lib/links";
 import { ArrowRightIcon } from "./Icons";
@@ -60,17 +62,18 @@ const EventTile = ({ event, lead = false, detailOnly = false }) => {
   const kind = kindOf(event);
   const start = new Date(event.start);
 
-  const day = String(start.getDate()).padStart(2, "0");
+  const day = String(eventDay(start)).padStart(2, "0");
   const dow = start
-    .toLocaleDateString("en-US", { weekday: "short" })
+    .toLocaleDateString("en-US", { weekday: "short", timeZone: EVENT_TZ })
     .toUpperCase();
   const mon = start
-    .toLocaleDateString("en-US", { month: "short" })
+    .toLocaleDateString("en-US", { month: "short", timeZone: EVENT_TZ })
     .toUpperCase();
   const fullDate = start.toLocaleDateString("en-US", {
     weekday: "long",
     month: "long",
     day: "numeric",
+    timeZone: EVENT_TZ,
   });
 
   const time = formatEventTimeRange(event);
@@ -162,7 +165,7 @@ const EventTile = ({ event, lead = false, detailOnly = false }) => {
           >
             <span className="event-tile__eyebrow">
               <span className="kind-swatch" aria-hidden="true" />
-              {KINDS[kind].label} · {dow} · {mon} {start.getDate()}
+              {KINDS[kind].label} · {dow} · {mon} {eventDay(start)}
             </span>
 
             <span className="event-tile__title">{event.title}</span>

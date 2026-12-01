@@ -10,6 +10,7 @@ import {
   KINDS,
   KIND_ORDER,
   statusOf,
+  useEventClock,
 } from "../lib/events";
 import { CALENDAR_ICS, hasCalendar } from "../lib/links";
 import { ArrowRightIcon, CalendarIcon } from "../components/Icons";
@@ -36,14 +37,14 @@ import { ArrowRightIcon, CalendarIcon } from "../components/Icons";
  */
 const Events = () => {
   // Memoised because upcoming() and past() build fresh arrays on every call.
-  // Without this, `all` changes identity each render, so every downstream
-  // useMemo and effect keyed on it re-runs every render too. Events come from
-  // a build-time JSON import and cannot change during a session. Both are cut
-  // at the same instant, so an event is in exactly one of them.
-  const { all, done } = useMemo(() => {
-    const now = new Date();
-    return { all: upcoming(now), done: past(now) };
-  }, []);
+  // Both are cut at the same instant, so an event is in exactly one of them.
+  // `now` is the build's clock for the first render (so it matches the
+  // prerendered HTML) and the real time right after.
+  const now = useEventClock();
+  const { all, done } = useMemo(
+    () => ({ all: upcoming(now), done: past(now) }),
+    [now]
+  );
   const [kind, setKind] = useState("ALL");
 
   const events = useMemo(
@@ -296,7 +297,7 @@ const Events = () => {
                   interest form is the site's one conversion action and a second
                   filled CTA on the same page would compete with it. */}
               <p className="mt-6">
-                <Link className="btn btn--primary" to="/events/pitch">
+                <Link className="btn btn--coral" to="/events/pitch">
                   Pitch a workshop
                 </Link>
               </p>

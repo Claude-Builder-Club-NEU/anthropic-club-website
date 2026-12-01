@@ -7,7 +7,7 @@ import WorkshopForm from "../components/WorkshopForm";
  *
  * A full-viewport, one-question-at-a-time flow in the manner of a Typeform,
  * which is what this page was asked for. It renders outside the site chrome
- * (see App.jsx): no header nav, no footer, no sticky CTA. The only ways out
+ * (see App.jsx): no header nav and no footer. The only ways out
  * are the club lockup and the close control, both in the bar.
  *
  * The heading level is deliberate. Each screen owns the page's single <h1>,

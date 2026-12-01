@@ -241,70 +241,525 @@ export function parseDescription(raw) {
   return { description: before || null, rsvpUrl };
 }
 
-/** "20260901T183000Z" | "20260901" -> ISO string. */
-function toIso(raw, isDate) {
-  if (!raw) return null;
-  if (isDate || /^\d{8}$/.test(raw)) {
-    const y = raw.slice(0, 4), m = raw.slice(4, 6), d = raw.slice(6, 8);
-    return `${y}-${m}-${d}T00:00:00.000Z`;
+/* ------------------------------------------------------------------------ *
+ * Times and time zones
+ *
+ * FOUND IN AUDIT: this used to treat every time without a trailing Z as UTC.
+ * One-off events Google exports in UTC were right, but a recurring event is
+ * written as DTSTART;TZID=America/New_York:20261105T180000, local wall time,
+ * and that was shown four or five hours off. Times are now handled as a "wall
+ * clock" (the digits as written, held as if they were UTC) plus the zone they
+ * belong to, and converted to a real instant only at the end.
+ *
+ * Only Node built-ins: the zone maths uses Intl, which ships the IANA database.
+ * ------------------------------------------------------------------------ */
+
+const DAY_MS = 864e5;
+
+/** The club's zone. Floating times (no Z, no TZID) are read in it. */
+export const DEFAULT_TZ = "America/New_York";
+
+const fmtCache = new Map();
+function zoneFormatter(tz) {
+  if (!fmtCache.has(tz)) {
+    fmtCache.set(
+      tz,
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: tz,
+        hourCycle: "h23",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      })
+    );
   }
-  const m = raw.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z)?$/);
-  if (!m) return null;
-  const [, y, mo, d, h, mi, s, z] = m;
-  // Floating (no Z) times are treated as UTC. Acceptable here: the site shows
-  // dates in the visitor's locale and the club publishes in one timezone.
-  return new Date(`${y}-${mo}-${d}T${h}:${mi}:${s}${z ? "Z" : "Z"}`).toISOString();
+  return fmtCache.get(tz);
 }
 
-function parseIcs(ics) {
+/** An IANA zone Intl accepts, else the club's zone (with a warning). */
+function resolveZone(raw) {
+  const tz = (raw || "").replace(/^"|"$/g, "").trim();
+  if (!tz) return DEFAULT_TZ;
+  if (/^(utc|gmt|z)$/i.test(tz)) return "UTC";
+  try {
+    zoneFormatter(tz);
+    return tz;
+  } catch {
+    console.warn(`[events] unknown TZID "${tz}", reading it as ${DEFAULT_TZ}`);
+    return DEFAULT_TZ;
+  }
+}
+
+/** Offset of `tz` from UTC at instant `utcMs`, in ms (EDT is -4h). */
+function zoneOffset(utcMs, tz) {
+  const p = {};
+  for (const { type, value } of zoneFormatter(tz).formatToParts(new Date(utcMs))) {
+    p[type] = value;
+  }
+  const asUtc = Date.UTC(
+    +p.year,
+    +p.month - 1,
+    +p.day,
+    +p.hour % 24,
+    +p.minute,
+    +p.second
+  );
+  return asUtc - Math.floor(utcMs / 1000) * 1000;
+}
+
+/**
+ * Wall-clock time in `tz` -> UTC instant. Two passes settle the offset on the
+ * correct side of a DST change; a wall time inside the spring-forward gap lands
+ * an hour off, which no real meeting is scheduled into.
+ */
+export function wallToUtc(wallMs, tz) {
+  if (tz === "UTC") return wallMs;
+  const first = wallMs - zoneOffset(wallMs, tz);
+  return wallMs - zoneOffset(first, tz);
+}
+
+/**
+ * Parse one date or date-time value.
+ *   "20260901T183000Z"                -> UTC
+ *   "20261105T180000" + TZID=zone     -> wall time in that zone
+ *   "20261105T180000" (floating)      -> wall time in DEFAULT_TZ
+ *   "20260901" (or VALUE=DATE)        -> date only
+ * Returns { wall, tz, date } or null. `wall` is the digits as if UTC.
+ */
+function parseDt(raw, params = "", isDate = false) {
+  const value = (raw || "").trim();
+  if (!value) return null;
+  if (isDate || /^\d{8}$/.test(value)) {
+    const d = value.match(/^(\d{4})(\d{2})(\d{2})/);
+    if (!d) return null;
+    return { wall: Date.UTC(+d[1], +d[2] - 1, +d[3]), tz: "UTC", date: true };
+  }
+  const m = value.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z)?$/);
+  if (!m) return null;
+  const [, y, mo, d, h, mi, s, z] = m;
+  const wall = Date.UTC(+y, +mo - 1, +d, +h, +mi, +s);
+  if (Number.isNaN(wall)) return null;
+  if (z) return { wall, tz: "UTC", date: false };
+  const tzid = /;TZID=("[^"]*"|[^;:]*)/i.exec(params);
+  return { wall, tz: resolveZone(tzid ? tzid[1] : DEFAULT_TZ), date: false };
+}
+
+/**
+ * The instant a parsed value stands for. Dates stay as UTC midnight of that
+ * date, which is how all-day events have always been written to the JSON.
+ */
+function instant(dt) {
+  return dt.date ? dt.wall : wallToUtc(dt.wall, dt.tz);
+}
+
+const isoOf = (ms) => new Date(ms).toISOString();
+
+/** "20261105T230000Z" for timed, "20261105" for all-day: the occurrence id tail. */
+function stamp(ms, date) {
+  const iso = isoOf(ms).replace(/[-:]/g, "");
+  return date ? iso.slice(0, 8) : iso.slice(0, 15) + "Z";
+}
+
+/* ------------------------------------------------------------------------ *
+ * Recurrence (RRULE)
+ *
+ * FOUND IN AUDIT: RRULE was ignored, so a weekly meeting appeared once, on
+ * its first date. Supported, which covers what Google Calendar writes for the
+ * repeat options in its UI:
+ *
+ *   FREQ=DAILY    INTERVAL, COUNT, UNTIL, BYDAY (as a weekday filter)
+ *   FREQ=WEEKLY   INTERVAL, COUNT, UNTIL, BYDAY, WKST
+ *   FREQ=MONTHLY  INTERVAL, COUNT, UNTIL, BYMONTHDAY, or BYDAY with an ordinal
+ *                 ("2TU" second Tuesday, "-1FR" last Friday)
+ *   FREQ=YEARLY   INTERVAL, COUNT, UNTIL, same month and day as DTSTART
+ *   EXDATE (any TZID or VALUE=DATE), RECURRENCE-ID overrides and cancellations
+ *
+ * Anything else (BYSETPOS, BYMONTH, BYHOUR, HOURLY, RDATE, ...) is not
+ * expanded: the event is shown once, on DTSTART, as it was before, with a
+ * warning in the build log.
+ *
+ * Expansion happens on the wall clock and each occurrence is converted on its
+ * own, so a 6:00pm meeting stays at 6:00pm local after the November change.
+ * ------------------------------------------------------------------------ */
+
+const WINDOW_BACK_DAYS = 180;
+const WINDOW_AHEAD_DAYS = 365;
+/** Most occurrences one series can contribute to the JSON. */
+const MAX_OCCURRENCES = 400;
+/** Most candidate dates generated for one series, inside or outside the window. */
+const MAX_ITERATIONS = 20000;
+
+const WEEKDAYS = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
+const SUPPORTED_PARTS = new Set([
+  "FREQ",
+  "INTERVAL",
+  "COUNT",
+  "UNTIL",
+  "BYDAY",
+  "BYMONTHDAY",
+  "WKST",
+]);
+
+/** Parse an RRULE value, or return null if it uses something unsupported. */
+function parseRrule(value) {
+  const rule = {};
+  for (const part of value.trim().split(";")) {
+    if (!part) continue;
+    const [k, v = ""] = part.split("=");
+    rule[k.toUpperCase()] = v.trim();
+  }
+  const freq = (rule.FREQ || "").toUpperCase();
+  if (!["DAILY", "WEEKLY", "MONTHLY", "YEARLY"].includes(freq)) return null;
+  if (Object.keys(rule).some((k) => !SUPPORTED_PARTS.has(k))) return null;
+
+  const interval = Math.max(1, parseInt(rule.INTERVAL || "1", 10) || 1);
+  const count = rule.COUNT ? parseInt(rule.COUNT, 10) : null;
+  if (rule.COUNT && !(count > 0)) return null;
+
+  let byday = null;
+  if (rule.BYDAY) {
+    byday = [];
+    for (const tok of rule.BYDAY.toUpperCase().split(",")) {
+      const m = tok.trim().match(/^([+-]?\d{1,2})?(SU|MO|TU|WE|TH|FR|SA)$/);
+      if (!m) return null;
+      byday.push({ n: m[1] ? parseInt(m[1], 10) : 0, day: WEEKDAYS[m[2]] });
+    }
+    // Ordinals only mean something monthly; plain days are fine elsewhere.
+    if (freq !== "MONTHLY" && byday.some((b) => b.n !== 0)) return null;
+    if (freq === "YEARLY") return null;
+  }
+
+  let bymonthday = null;
+  if (rule.BYMONTHDAY) {
+    if (freq !== "MONTHLY" || byday) return null;
+    bymonthday = rule.BYMONTHDAY.split(",").map((s) => parseInt(s, 10));
+    if (bymonthday.some((n) => !n || Math.abs(n) > 31)) return null;
+  }
+
+  const wkst = rule.WKST ? WEEKDAYS[rule.WKST.toUpperCase()] : WEEKDAYS.MO;
+  if (wkst === undefined) return null;
+
+  return { freq, interval, count, until: rule.UNTIL || null, byday, bymonthday, wkst };
+}
+
+const daysInMonth = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+
+/**
+ * Candidate wall-clock starts for a rule, in order, from DTSTART onward.
+ * Stops once a whole period begins after `limitWall`.
+ */
+function* candidates(rule, startWall, limitWall) {
+  const s = new Date(startWall);
+  const midnight = Date.UTC(s.getUTCFullYear(), s.getUTCMonth(), s.getUTCDate());
+  const tod = startWall - midnight;
+  const plainDays = rule.byday ? rule.byday.map((b) => b.day) : null;
+
+  if (rule.freq === "DAILY") {
+    for (let t = startWall; t <= limitWall; t += rule.interval * DAY_MS) {
+      if (!plainDays || plainDays.includes(new Date(t).getUTCDay())) yield t;
+    }
+    return;
+  }
+
+  if (rule.freq === "WEEKLY") {
+    const rel = (d) => (d - rule.wkst + 7) % 7;
+    const days = [...new Set(plainDays || [s.getUTCDay()])].sort(
+      (a, b) => rel(a) - rel(b)
+    );
+    const weekStart = midnight - rel(s.getUTCDay()) * DAY_MS;
+    for (let w = weekStart; w <= limitWall; w += rule.interval * 7 * DAY_MS) {
+      for (const d of days) {
+        const t = w + rel(d) * DAY_MS + tod;
+        if (t >= startWall) yield t;
+      }
+    }
+    return;
+  }
+
+  if (rule.freq === "MONTHLY") {
+    for (let i = 0; ; i += rule.interval) {
+      const y = s.getUTCFullYear() + Math.floor((s.getUTCMonth() + i) / 12);
+      const mo = (s.getUTCMonth() + i) % 12;
+      if (Date.UTC(y, mo, 1) > limitWall) return;
+      const dim = daysInMonth(y, mo);
+      const days = [];
+      if (rule.byday) {
+        for (const { n, day } of rule.byday) {
+          const first = (day - new Date(Date.UTC(y, mo, 1)).getUTCDay() + 7) % 7 + 1;
+          const all = [];
+          for (let d = first; d <= dim; d += 7) all.push(d);
+          if (n === 0) days.push(...all);
+          else if (n > 0 && all[n - 1]) days.push(all[n - 1]);
+          else if (n < 0 && all[all.length + n]) days.push(all[all.length + n]);
+        }
+      } else {
+        for (const n of rule.bymonthday || [s.getUTCDate()]) {
+          const d = n > 0 ? n : dim + n + 1;
+          // A 31st in a 30-day month is skipped, per RFC 5545.
+          if (d >= 1 && d <= dim) days.push(d);
+        }
+      }
+      for (const d of [...new Set(days)].sort((a, b) => a - b)) {
+        const t = Date.UTC(y, mo, d) + tod;
+        if (t >= startWall) yield t;
+      }
+    }
+  }
+
+  if (rule.freq === "YEARLY") {
+    for (let i = 0; ; i += rule.interval) {
+      const y = s.getUTCFullYear() + i;
+      if (Date.UTC(y, 0, 1) > limitWall) return;
+      // 29 February only exists in leap years; other years are skipped.
+      if (s.getUTCDate() > daysInMonth(y, s.getUTCMonth())) continue;
+      yield Date.UTC(y, s.getUTCMonth(), s.getUTCDate()) + tod;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------------ *
+ * VEVENT parsing
+ * ------------------------------------------------------------------------ */
+
+function readBlock(body) {
+  const get = (key) => {
+    const re = new RegExp(`^${key}(;[^:]*)?:(.*)$`, "m");
+    const m = body.match(re);
+    return m ? { params: m[1] || "", value: m[2] } : null;
+  };
+  const getAll = (key) => {
+    const re = new RegExp(`^${key}(;[^:]*)?:(.*)$`, "gm");
+    return [...body.matchAll(re)].map((m) => ({ params: m[1] || "", value: m[2] }));
+  };
+  return { get, getAll };
+}
+
+const isCancelled = (b) => {
+  const status = b.get("STATUS");
+  return Boolean(status && /CANCELLED/i.test(status.value));
+};
+
+/**
+ * Build the output object for one VEVENT, optionally shifted to another
+ * occurrence. `fallback` supplies text fields an override leaves out. The
+ * object's shape is the one the site has always read; do not add keys.
+ */
+function buildEvent(b, { id, startMs, endMs, fallback } = {}) {
+  const pick = (key) => b.get(key) || (fallback ? fallback.get(key) : null);
+
+  const summary = pick("SUMMARY");
+  if (!summary) return null;
+
+  const dtstart = b.get("DTSTART");
+  const dtend = b.get("DTEND");
+  if (!dtstart) return null;
+
+  const allDay = /VALUE=DATE(?!-TIME)/.test(dtstart.params);
+  let start, end;
+  if (startMs !== undefined) {
+    start = isoOf(startMs);
+    end = endMs === null || endMs === undefined ? null : isoOf(endMs);
+  } else {
+    const s = parseDt(dtstart.value, dtstart.params, allDay);
+    if (!s) return null;
+    start = isoOf(instant(s));
+    const e = dtend ? parseDt(dtend.value, dtend.params, allDay) : null;
+    end = e ? isoOf(instant(e)) : null;
+  }
+
+  const uid = b.get("UID");
+  const loc = pick("LOCATION");
+  const desc = pick("DESCRIPTION");
+  const url = pick("URL");
+
+  const { description, rsvpUrl } = parseDescription(
+    desc ? decode(desc.value) : ""
+  );
+
+  return {
+    id: id || (uid ? decode(uid.value) : `${start}-${decode(summary.value)}`),
+    title: decode(summary.value),
+    start,
+    end,
+    location: placeOrNull(loc ? decode(loc.value) : null),
+    description,
+    // The RSVP link parsed out of the description. Falls back to the entry's
+    // own URL property, which Google sets for events created with one.
+    rsvpUrl: safeUrl(rsvpUrl) || safeUrl(url ? decode(url.value) : null),
+    url: safeUrl(url ? decode(url.value) : null),
+    allDay,
+  };
+}
+
+/** The occurrence a RECURRENCE-ID or EXDATE value names, as an instant key. */
+function occurrenceKeys(prop) {
+  const isDate = /VALUE=DATE(?!-TIME)/.test(prop.params);
+  return prop.value
+    .split(",")
+    .map((v) => parseDt(v, prop.params, isDate))
+    .filter(Boolean)
+    .map(instant);
+}
+
+/** Expand one recurring master into its occurrences inside the window. */
+function expandSeries(b, rule, overrides, window) {
+  const dtstart = b.get("DTSTART");
+  const dtend = b.get("DTEND");
+  const allDay = /VALUE=DATE(?!-TIME)/.test(dtstart.params);
+  const s = parseDt(dtstart.value, dtstart.params, allDay);
+  if (!s) return [];
+  const e = dtend ? parseDt(dtend.value, dtend.params, allDay) : null;
+  // Duration on the wall clock, so a 6-7pm meeting stays 6-7pm across DST.
+  const wallLength = e ? (e.date === s.date && e.tz === s.tz ? e.wall - s.wall : null) : null;
+  const realLength = e ? instant(e) - instant(s) : null;
+
+  const uidProp = b.get("UID");
+  const uid = uidProp ? decode(uidProp.value) : null;
+
+  let untilOk = () => true;
+  if (rule.until) {
+    const u = parseDt(rule.until, "", /^\d{8}$/.test(rule.until));
+    if (u && u.date) untilOk = (wall) => wall < u.wall + DAY_MS;
+    else if (u && /Z$/i.test(rule.until)) untilOk = (_w, utc) => utc <= u.wall;
+    else if (u) untilOk = (wall) => wall <= u.wall;
+  }
+
+  const excluded = new Set(b.getAll("EXDATE").flatMap(occurrenceKeys));
+
+  // The wall clock never runs more than a day from UTC, so two days of slack
+  // past the window end is enough to stop generating.
+  const limitWall = window.end + 2 * DAY_MS;
+  const out = [];
+  let generated = 0;
+  let produced = 0;
+
+  for (const wall of candidates(rule, s.wall, limitWall)) {
+    if (++generated > MAX_ITERATIONS) {
+      console.warn(`[events] stopped expanding ${uid} after ${MAX_ITERATIONS} dates`);
+      break;
+    }
+    const startMs = s.date ? wall : wallToUtc(wall, s.tz);
+    if (!untilOk(wall, startMs)) break;
+    // COUNT counts every occurrence the rule makes, excluded ones included.
+    if (rule.count !== null && ++produced > rule.count) break;
+    if (startMs > window.end) break;
+
+    if (excluded.has(startMs)) continue;
+    if (startMs < window.start) continue;
+
+    const id = uid ? `${uid}_${stamp(startMs, s.date)}` : undefined;
+    const override = overrides ? overrides.get(startMs) : null;
+    if (override) {
+      // Emitted with the overrides below, or dropped if it was cancelled.
+      override.matched = true;
+      continue;
+    }
+
+    let endMs = null;
+    if (wallLength !== null) {
+      endMs = s.date ? wall + wallLength : wallToUtc(wall + wallLength, s.tz);
+    } else if (realLength !== null) {
+      endMs = startMs + realLength;
+    }
+    const ev = buildEvent(b, { id, startMs, endMs });
+    if (ev) out.push(ev);
+    if (out.length >= MAX_OCCURRENCES) {
+      console.warn(`[events] capped ${uid} at ${MAX_OCCURRENCES} occurrences`);
+      break;
+    }
+  }
+  return out;
+}
+
+/**
+ * ICS text -> event objects.
+ *
+ * One-off events come out exactly as they always have (id is the UID). A
+ * recurring event becomes one object per occurrence between WINDOW_BACK_DAYS
+ * before `now` and WINDOW_AHEAD_DAYS after it, each with the id
+ * "<uid>_<occurrence start>" ("..._20261105T230000Z", or "..._20261105" for
+ * all-day), the same shape Google uses for instance ids. A moved occurrence
+ * keeps the id of the slot it was moved from, so it stays stable.
+ */
+export function parseIcs(ics, { now = Date.now() } = {}) {
+  const window = {
+    start: now - WINDOW_BACK_DAYS * DAY_MS,
+    end: now + WINDOW_AHEAD_DAYS * DAY_MS,
+  };
+  const blocks = unfold(ics)
+    .split("BEGIN:VEVENT")
+    .slice(1)
+    .map((block) => readBlock(block.split("END:VEVENT")[0]));
+
+  // RECURRENCE-ID blocks replace one occurrence of the series with the same UID.
+  const overridesByUid = new Map();
+  for (const b of blocks) {
+    const rid = b.get("RECURRENCE-ID");
+    if (!rid) continue;
+    const uidProp = b.get("UID");
+    const uid = uidProp ? decode(uidProp.value) : "";
+    const [key] = occurrenceKeys(rid);
+    if (key === undefined) continue;
+    const isDate = /VALUE=DATE(?!-TIME)/.test(rid.params);
+    if (!overridesByUid.has(uid)) overridesByUid.set(uid, new Map());
+    overridesByUid.get(uid).set(key, { block: b, key, isDate, matched: false });
+  }
+
   const events = [];
-  const blocks = unfold(ics).split("BEGIN:VEVENT").slice(1);
+  const masters = new Map();
 
-  for (const block of blocks) {
-    const body = block.split("END:VEVENT")[0];
-    const get = (key) => {
-      const re = new RegExp(`^${key}(;[^:]*)?:(.*)$`, "m");
-      const m = body.match(re);
-      return m ? { params: m[1] || "", value: m[2] } : null;
-    };
-
-    const summary = get("SUMMARY");
-    if (!summary) continue;
-
-    const dtstart = get("DTSTART");
-    const dtend = get("DTEND");
-    if (!dtstart) continue;
-
-    const allDay = /VALUE=DATE(?!-TIME)/.test(dtstart.params);
-    const start = toIso(dtstart.value.trim(), allDay);
-    if (!start) continue;
+  for (const b of blocks) {
+    if (b.get("RECURRENCE-ID")) continue;
 
     // Skip cancelled entries rather than showing them.
-    const status = get("STATUS");
-    if (status && /CANCELLED/i.test(status.value)) continue;
+    if (isCancelled(b)) {
+      const uidProp = b.get("UID");
+      if (uidProp) masters.set(decode(uidProp.value), { block: b, cancelled: true });
+      continue;
+    }
 
-    const uid = get("UID");
-    const loc = get("LOCATION");
-    const desc = get("DESCRIPTION");
-    const url = get("URL");
+    const rrule = b.get("RRULE");
+    if (!rrule) {
+      const ev = buildEvent(b);
+      if (ev) events.push(ev);
+      continue;
+    }
 
-    const { description, rsvpUrl } = parseDescription(
-      desc ? decode(desc.value) : ""
-    );
+    const uidProp = b.get("UID");
+    const uid = uidProp ? decode(uidProp.value) : "";
+    masters.set(uid, { block: b, cancelled: false });
 
-    events.push({
-      id: uid ? decode(uid.value) : `${start}-${decode(summary.value)}`,
-      title: decode(summary.value),
-      start,
-      end: dtend ? toIso(dtend.value.trim(), allDay) : null,
-      location: placeOrNull(loc ? decode(loc.value) : null),
-      description,
-      // The RSVP link parsed out of the description. Falls back to the entry's
-      // own URL property, which Google sets for events created with one.
-      rsvpUrl: safeUrl(rsvpUrl) || safeUrl(url ? decode(url.value) : null),
-      url: safeUrl(url ? decode(url.value) : null),
-      allDay,
-    });
+    const rule = parseRrule(rrule.value);
+    if (!rule) {
+      console.warn(
+        `[events] RRULE "${rrule.value.trim()}" not supported; showing ${uid} once`
+      );
+      const ev = buildEvent(b);
+      if (ev) events.push(ev);
+      continue;
+    }
+    events.push(...expandSeries(b, rule, overridesByUid.get(uid), window));
+  }
+
+  // Overrides: a cancelled one just removes its occurrence (already skipped
+  // above). Others replace it, keeping the original slot's id.
+  for (const [uid, overrides] of overridesByUid) {
+    const master = masters.get(uid);
+    if (master && master.cancelled) continue;
+    for (const o of overrides.values()) {
+      if (isCancelled(o.block)) continue;
+      const ev = buildEvent(o.block, {
+        id: `${uid}_${stamp(o.key, o.isDate)}`,
+        fallback: master ? master.block : null,
+      });
+      if (!ev) continue;
+      const t = new Date(ev.start).getTime();
+      if (!o.matched && (t < window.start || t > window.end)) continue;
+      events.push(ev);
+    }
   }
   return events;
 }
@@ -340,9 +795,9 @@ async function main() {
   }
 }
 
-/* Only fetch when run as a script. This module also exports parseDescription,
-   and importing that to test it should not hit the network or rewrite the
-   generated file. */
+/* Only fetch when run as a script. This module also exports parseIcs and
+   parseDescription, and importing them to test (scripts/fetch-events.test.mjs)
+   should not hit the network or rewrite the generated file. */
 if (
   process.argv[1] &&
   fileURLToPath(import.meta.url) === resolve(process.argv[1])

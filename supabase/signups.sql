@@ -107,9 +107,10 @@ $fn$;
 -- to the mailing list and stamps the row, so the open work is always
 -- `where added_to_list_at is null`.
 --
--- `submissions` counts how many times this person has submitted THIS term. A
--- resubmission overwrites their answers, so without a counter there would be no
--- trace that they came back and changed their mind.
+-- `submissions` counts how many times this address has been submitted THIS
+-- term. A resubmission does NOT change the stored answers (see the upsert in
+-- submit_signup() for why), so the counter and updated_at are the only trace
+-- that the address came back.
 create table if not exists public.signups (
   id               uuid        primary key default gen_random_uuid(),
   name             text        not null,
@@ -360,24 +361,26 @@ begin
 
   v_term := public.signup_term();
 
-  -- Upsert. A second submission this term replaces the answers and counts up,
-  -- rather than adding a row: the person changed their mind, they did not
-  -- become two people. created_at keeps the FIRST time they signed up, which is
-  -- the date the board actually cares about.
+  -- Upsert, FIRST SUBMISSION WINS. A second submission this term for the same
+  -- address keeps the stored name and answers and only counts up.
   --
-  -- added_to_list_at is deliberately NOT reset. Someone editing their answers
-  -- does not need adding to the mailing list a second time.
+  -- It used to replace them, and that let anyone holding the public key
+  -- rewrite anyone else's row by submitting their address with new answers
+  -- (audit finding 4). Nothing here proves the caller owns the address, so
+  -- the caller cannot be allowed to change what is stored under it. Until there
+  -- is email verification (double opt-in), a person who genuinely wants to
+  -- change their answers asks an officer. created_at keeps the first time they
+  -- signed up; updated_at is "last seen".
+  --
+  -- The response is identical either way, so this adds no oracle (rule 3).
+  --
+  -- added_to_list_at is deliberately NOT reset.
   insert into public.signups
     (name, email, class_year, colleges, meet_days, interests, term)
   values
     (v_name, v_email, v_year, v_cols, v_days, v_ints, v_term)
   on conflict (email, term) do update
-    set name        = excluded.name,
-        class_year  = excluded.class_year,
-        colleges    = excluded.colleges,
-        meet_days   = excluded.meet_days,
-        interests   = excluded.interests,
-        submissions = public.signups.submissions + 1,
+    set submissions = public.signups.submissions + 1,
         updated_at  = now();
 
   -- Note what is NOT here: no id, no count, no report of whether this was an
@@ -542,7 +545,8 @@ grant execute on function
 --     )
 --   order by s.name;
 --
---   -- Who changed their answers this term. The row shows the later ones.
+--   -- Who submitted more than once this term. The row shows the FIRST
+--   -- answers; later submissions only bump the counter and updated_at.
 --   select name, email, submissions, created_at, updated_at
 --   from public.signups
 --   where submissions > 1

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import claudeSpark from "../assets/brand/claude-spark.svg";
+import cbcBadge from "../assets/brand/cbc-neu-badge.svg";
 import {
   INTEREST_FORM,
   NYC_HUB_PATH,
@@ -62,14 +63,13 @@ const Layout = ({ children }) => {
    * an exact match, and the section highlight comes from `data-marked`, an
    * alternative .sweep trigger the stylesheet already ships.
    */
+  // Netlify serves pages at /about/; compare without the trailing slash.
+  const path = location.pathname.replace(/(.)\/+$/, "$1");
   const inSection = (to) =>
-    to !== "/" &&
-    location.pathname !== to &&
-    location.pathname.startsWith(`${to}/`);
+    to !== "/" && path !== to && path.startsWith(`${to}/`);
   // On the NYC hub every "Join the club" goes to the NYC form, so a New York
   // student never lands on the Boston list by accident.
-  const joinTo =
-    location.pathname === NYC_HUB_PATH ? NYC_JOIN_PATH : INTEREST_FORM;
+  const joinTo = path === NYC_HUB_PATH ? NYC_JOIN_PATH : INTEREST_FORM;
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef(null);
@@ -131,7 +131,8 @@ const Layout = ({ children }) => {
             className="group flex items-center gap-2.5 no-underline"
             aria-label="Claude Builders Club at Northeastern, home"
           >
-            <img src={claudeSpark} alt="" width="28" height="28" />
+            {/* The club's Northeastern badge: Ell Hall under the Claude spark. */}
+            <img src={cbcBadge} alt="" width="40" height="40" className="site-brand__badge" />
             {/* One line from lg up. Below that it stacks, so the longer name
                 still fits beside the nav at 768px and the menu button on a
                 phone. */}
@@ -256,7 +257,30 @@ const Layout = ({ children }) => {
         {children}
       </main>
 
-      <footer className="border-t border-rule bg-paper">
+      <footer className="site-footer">
+        {/* Sign-off band: one last invitation, then the club's name set as
+            wide as the page and cut off by the band's bottom edge. */}
+        <section className="footer-band" aria-labelledby="footer-band-heading">
+          <div className="footer-band__copy">
+            <h2 id="footer-band-heading" className="footer-band__heading">
+              Build what&apos;s next with us.
+            </h2>
+            <p className="footer-band__body">
+              Workshops, build nights and hackathons, in Boston and New York.
+            </p>
+            <div className="footer-band__actions">
+              <Link className="btn btn--coral" to={joinTo}>
+                Join the club
+              </Link>
+              <Link className="text-link" to="/events">
+                See upcoming events
+              </Link>
+            </div>
+          </div>
+          <p className="footer-giant" aria-hidden="true">
+            Claude Builders Club
+          </p>
+        </section>
         <div className={`${CONTAINER} py-16`}>
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             <div>

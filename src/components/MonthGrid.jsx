@@ -5,6 +5,8 @@ import {
   formatEventTimeShort,
   formatEventTimeRange,
   rsvpLabel,
+  EVENT_TZ,
+  useEventClock,
 } from "../lib/events";
 import { LUMA_URL } from "../lib/links";
 import { ArrowRightIcon } from "./Icons";
@@ -64,6 +66,7 @@ const POP_CLEARANCE = 280;
 const POP_WIDTH = 300;
 
 const MonthGrid = ({ events = [] }) => {
+  const clock = useEventClock();
   const [cursor, setCursor] = useState(null);
   const [pop, setPop] = useState(null); // { id, x, y, place, pinned }
   const wrapRef = useRef(null);
@@ -186,7 +189,7 @@ const MonthGrid = ({ events = [] }) => {
   }
 
   const shown = pop ? events.find((e) => e.id === pop.id) : null;
-  const now = new Date();
+  const now = clock;
   const isCurrentMonth = sameMonth(cursor, now);
   /* Over once it has ended, the same cut lib/events.js upcoming() makes. */
   const isPast = (e) => new Date(e.end || e.start) < now;
@@ -340,6 +343,7 @@ const MonthGrid = ({ events = [] }) => {
                 weekday: "short",
                 month: "short",
                 day: "numeric",
+                timeZone: EVENT_TZ,
               })}
               {formatEventTimeRange(shown) !== "All day"
                 ? ` · ${formatEventTimeRange(shown)}`

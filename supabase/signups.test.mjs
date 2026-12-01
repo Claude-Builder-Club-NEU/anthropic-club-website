@@ -102,11 +102,25 @@ ok("submissions starts at 1", row.submissions === 1);
 ok("source defaults to web", row.source === "web");
 ok("added_to_list_at starts null", row.added_to_list_at === null);
 
-console.log("\n== Upsert: same person, same term ==");
-await call({ ...GOOD, days: ["monday"], interests: ["social"] });
+console.log("\n== Upsert: same address, same term, first submission wins ==");
+// Anyone holding the public key can submit any address. A repeat must not be
+// able to rewrite the stored identity or answers (audit finding 4).
+const hijack = await call({
+  ...GOOD,
+  name: "Not Jordan",
+  year: "fifth",
+  colleges: ["bouve"],
+  days: ["monday"],
+  interests: ["social"],
+});
+ok("repeat returns identical {ok:true}", JSON.stringify(hijack) === '{"ok":true}', JSON.stringify(hijack));
 const after = (await db.query(`select * from public.signups`)).rows;
 ok("still one row (no duplicate)", after.length === 1, `got ${after.length}`);
-ok("answers replaced", JSON.stringify(after[0].meet_days) === '["monday"]', JSON.stringify(after[0].meet_days));
+ok("name NOT overwritten", after[0].name === row.name, after[0].name);
+ok("class_year NOT overwritten", after[0].class_year === row.class_year, after[0].class_year);
+ok("colleges NOT overwritten", JSON.stringify(after[0].colleges) === JSON.stringify(row.colleges), JSON.stringify(after[0].colleges));
+ok("meet_days NOT overwritten", JSON.stringify(after[0].meet_days) === JSON.stringify(row.meet_days), JSON.stringify(after[0].meet_days));
+ok("interests NOT overwritten", JSON.stringify(after[0].interests) === JSON.stringify(row.interests), JSON.stringify(after[0].interests));
 ok("submissions counted up", after[0].submissions === 2, `got ${after[0].submissions}`);
 ok("created_at preserved", +new Date(after[0].created_at) === +new Date(row.created_at));
 
@@ -114,6 +128,8 @@ console.log("\n== Case-insensitive identity (citext) ==");
 await call({ ...GOOD, email: "ALVAREZ.J@NORTHEASTERN.EDU", name: "Jordan A" });
 ok("uppercase address is the same person",
   (await db.query(`select count(*)::int c from public.signups`)).rows[0].c === 1);
+ok("uppercase repeat cannot rename either",
+  (await db.query(`select name from public.signups`)).rows[0].name === row.name);
 
 console.log("\n== No oracle ==");
 const repeat = await call(GOOD);

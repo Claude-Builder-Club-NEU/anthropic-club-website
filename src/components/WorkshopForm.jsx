@@ -267,7 +267,7 @@ const WorkshopForm = () => {
           about scheduling it.
         </p>
         <div className="pf-actions">
-          <Link className="btn btn--primary" to="/events">
+          <Link className="btn btn--coral" to="/events">
             Back to workshops
           </Link>
         </div>
@@ -285,10 +285,10 @@ const WorkshopForm = () => {
           One of the board will email you about scheduling it.
         </p>
         <div className="pf-actions">
-          <Link className="btn btn--primary" to="/events">
+          <Link className="btn btn--coral" to="/events">
             Back to workshops
           </Link>
-          <button type="button" className="btn btn--secondary" onClick={restart}>
+          <button type="button" className="btn btn--coral" onClick={restart}>
             Pitch another
           </button>
         </div>
@@ -308,7 +308,7 @@ const WorkshopForm = () => {
         <div className="pf-actions">
           <button
             type="button"
-            className="btn btn--primary"
+            className="btn btn--coral"
             onClick={start}
             ref={startRef}
           >
@@ -434,7 +434,7 @@ const WorkshopForm = () => {
           )}
 
           <div className="pf-actions">
-            <button type="submit" className="btn btn--primary" disabled={sending}>
+            <button type="submit" className="btn btn--coral" disabled={sending}>
               {isLast ? (sending ? "Sending…" : "Submit") : "OK"}
             </button>
             <span className="pf-kbd">
