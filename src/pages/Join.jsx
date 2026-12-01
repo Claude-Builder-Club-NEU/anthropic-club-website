@@ -10,10 +10,8 @@ import JoinForm from "../components/JoinForm";
  * on the site used to point at.
  *
  * Chromeless, for the same reason /events/pitch is (see App.jsx): the flow
- * fills the viewport and asks one question at a time, and a header, a footer
- * and a sticky "Join the club" CTA would all pull against the question on
- * screen. The sticky CTA in particular would be a button offering to do the
- * thing the reader is already doing.
+ * fills the viewport and asks one question at a time, and a header and a
+ * footer would pull against the question on screen.
  *
  * The heading level is deliberate and matches the pitch flow. Each screen owns
  * the page's single <h1>, because on a surface showing exactly one question

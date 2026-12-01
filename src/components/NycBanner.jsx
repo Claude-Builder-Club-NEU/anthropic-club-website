@@ -1,37 +1,29 @@
 import { Link } from "react-router-dom";
 import { NYC_HUB_PATH, NYC_JOIN_PATH } from "../lib/links";
-import NycSkyline from "./NycSkyline";
+import CityScene from "./CityScene";
 
 /**
- * NYC campus ribbon. Sits directly above the "Build with us this semester"
- * banner on the homepage and is deliberately unlike it: a full-bleed golden
- * hour scene instead of a dark console panel, centred copy instead of a
- * left column, and a monospace face (JetBrains Mono, self-hosted) instead
- * of the main banner's Lora. The artwork is NycSkyline.jsx.
+ * NYC campus card on the homepage, to the right of the Boston "Build with
+ * us" card and built the same way: a full-bleed dusk scene (CityScene.jsx),
+ * a title, paragraph, one button.
  *
- * Links to the NYC interest form, and quietly to the NYC hub at /nyc. The
- * form is a separate form and list from the one every other "Join the club"
- * button opens.
+ * The button opens the NYC interest form, a separate form and list from the
+ * one every other "Join the club" button opens. The text link goes to /nyc.
  */
 const NycBanner = () => (
-  <section className="nyc-band" aria-labelledby="nyc-heading">
-    <NycSkyline className="nyc-band__art" />
-    <span className="nyc-band__shade" aria-hidden="true" />
-
-    <div className="nyc-band__copy">
-      <h2 id="nyc-heading" className="nyc-band__heading">
-        Now building in New York City.
-      </h2>
-      <p className="nyc-band__body">
-        Claude Builders Club is opening a branch at Northeastern&apos;s NYC
-        campus. Tell us you&apos;re in and we&apos;ll invite you to the first
-        interest meeting.
+  <section className="scene-card" aria-labelledby="nyc-heading">
+    <CityScene city="nyc" className="scene-card__art" />
+    <div className="scene-card__body">
+      <h2 id="nyc-heading">Now building in New York City</h2>
+      <p>
+        We&apos;re opening a branch at Northeastern&apos;s NYC campus. Tell us
+        you&apos;re in and we&apos;ll invite you to the first interest meeting.
       </p>
-      <div className="nyc-band__actions">
-        <Link className="nyc-pill nyc-pill--cream" to={NYC_JOIN_PATH}>
-          Fill out the interest form
+      <div className="scene-card__actions">
+        <Link className="btn btn--coral" to={NYC_JOIN_PATH}>
+          Join the club
         </Link>
-        <Link className="nyc-pill nyc-pill--ghost" to={NYC_HUB_PATH}>
+        <Link to={NYC_HUB_PATH} className="text-link">
           Explore NYC
         </Link>
       </div>

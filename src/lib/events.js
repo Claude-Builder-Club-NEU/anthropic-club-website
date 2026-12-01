@@ -16,7 +16,28 @@
  * club has no scheduled events yet.
  */
 
+import { useEffect, useState } from "react";
 import generated from "./events.generated.json";
+
+/**
+ * The build's clock, rounded to the hour so the client and server bundles
+ * (two separate `vite build` runs) agree on it. Set by vite.config.js.
+ */
+const BUILD_TIME = new Date(
+  typeof __BUILD_TIME__ !== "undefined" ? __BUILD_TIME__ : Date.now()
+);
+
+/**
+ * "Now" for splitting events into upcoming and past. The prerendered HTML and
+ * the first client render both use the build's clock, so hydration matches;
+ * straight after mount it switches to the real time, so an event that ended
+ * since the last deploy drops out of "upcoming" without waiting for a rebuild.
+ */
+export function useEventClock() {
+  const [now, setNow] = useState(BUILD_TIME);
+  useEffect(() => setNow(new Date()), []);
+  return now;
+}
 
 /**
  * `description` and `rsvpUrl` are split out of the calendar entry's raw
@@ -171,11 +192,25 @@ export function statusOf(event) {
   };
 }
 
+/**
+ * Every event is in Boston or New York, so dates and times are always shown in
+ * Eastern time. Without this the prerender used the build machine's zone (UTC
+ * on Netlify) and a 6pm event read as 11pm, then mismatched on hydration.
+ */
+export const EVENT_TZ = "America/New_York";
+
+/** The day of the month in Eastern time, e.g. 26. */
+export function eventDay(date) {
+  return Number(
+    new Date(date).toLocaleDateString("en-US", { day: "numeric", timeZone: EVENT_TZ })
+  );
+}
+
 /** "6:00pm" — the compact form used on calendar chips. */
 export function formatEventTimeShort(event) {
   if (event.allDay) return "All day";
   return new Date(event.start)
-    .toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+    .toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: EVENT_TZ })
     .replace(" ", "")
     .toLowerCase();
 }
@@ -192,7 +227,7 @@ export function formatEventTimeRange(event) {
   if (!event.end) return start;
   const end = new Date(event.end);
   const endStr = end
-    .toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+    .toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: EVENT_TZ })
     .replace(" ", "")
     .toLowerCase();
   // Drop the meridiem from the start when both sides share it: "6:00 to 7:30pm".
@@ -221,11 +256,13 @@ export function formatEventDate(event) {
     weekday: "short",
     month: "short",
     day: "numeric",
+    timeZone: EVENT_TZ,
   });
   if (event.allDay) return date;
   const time = start.toLocaleTimeString("en-US", {
     hour: "numeric",
     minute: "2-digit",
+    timeZone: EVENT_TZ,
   });
   return `${date} · ${time}`;
 }

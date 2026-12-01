@@ -55,7 +55,7 @@ const Poll = () => {
           <p className="ballot__lead">
             It may have closed, or the link may be wrong.
           </p>
-          <Link className="btn btn--secondary" to="/polls">
+          <Link className="btn btn--coral" to="/polls">
             Back to polls
           </Link>
         </div>
@@ -92,7 +92,7 @@ const Poll = () => {
             This ballot opens {opens}. It runs during the session, so the room
             votes together.
           </p>
-          <Link className="btn btn--secondary" to="/polls">
+          <Link className="btn btn--coral" to="/polls">
             Back to polls
           </Link>
         </div>

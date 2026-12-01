@@ -229,11 +229,18 @@ export function outcomeLine(poll, results) {
   const headline = poll.headlineQuestion || firstChoiceQuestion(poll);
   if (!headline) return null;
 
+  // Only answers that are real options of this question can win. The ballot
+  // endpoint is public and stores any string, so an unknown key must never be
+  // printed as a result.
+  const known = new Map((headline.options || []).map((o) => [o.key, o.label]));
   const tally = results.questions?.[headline.key] || {};
-  const [winner, count] = Object.entries(tally).sort((a, b) => b[1] - a[1])[0] || [];
+  const [winner, count] =
+    Object.entries(tally)
+      .filter(([key]) => known.has(key))
+      .sort((a, b) => b[1] - a[1])[0] || [];
   if (!winner) return null;
 
-  const label = headline.options?.find((o) => o.key === winner)?.label || winner;
+  const label = known.get(winner) || winner;
   const pct = Math.round((count / total) * 100);
   return `${label} won with ${pct}% of ${total} ballot${total === 1 ? "" : "s"}.`;
 }

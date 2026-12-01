@@ -135,12 +135,12 @@ begin
 
   insert into public.nyc_signups (name, email, major, meeting_month, meet_days)
   values (v_name, v_email, v_major, v_month, v_days)
+  -- First submission wins: a repeat for the same address keeps the stored name
+  -- and answers and only counts up, so nobody can rewrite someone else's row
+  -- by submitting their address (audit finding 4; see signups.sql). The
+  -- response is the same either way, so this adds no oracle.
   on conflict (email) do update
-    set name          = excluded.name,
-        major         = excluded.major,
-        meeting_month = excluded.meeting_month,
-        meet_days     = excluded.meet_days,
-        submissions   = public.nyc_signups.submissions + 1,
+    set submissions   = public.nyc_signups.submissions + 1,
         updated_at    = now();
 
   return jsonb_build_object('ok', true);

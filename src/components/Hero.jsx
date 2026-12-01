@@ -90,7 +90,7 @@ const Hero = () => {
           <Link className="btn btn--coral" to={INTEREST_FORM}>
             Join the club
           </Link>
-          <Link className="btn btn--secondary" to="/events">
+          <Link className="text-link self-start sm:self-center" to="/events">
             See upcoming events
           </Link>
         </div>

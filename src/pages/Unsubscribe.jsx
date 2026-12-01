@@ -87,7 +87,7 @@ const Unsubscribe = () => {
         </p>
         <p className="mt-8">
           <a
-            className="btn btn--primary"
+            className="btn btn--coral"
             href={INSTAGRAM}
             target="_blank"
             rel="noopener noreferrer"

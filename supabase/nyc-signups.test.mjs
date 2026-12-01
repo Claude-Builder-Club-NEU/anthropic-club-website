@@ -76,12 +76,25 @@ ok("Boston signups table untouched",
   (await db.query(`select count(*)::int c from public.signups`)).rows[0].c === 0);
 
 console.log("\n== Upsert and no oracle ==");
-const again = await call({ ...GOOD, email: "SAM.RIVERA@GMAIL.COM", month: "december" });
+// Anyone can submit any address; a repeat must not rewrite the stored row
+// (audit finding 4). First submission wins.
+const again = await call({
+  ...GOOD,
+  email: "SAM.RIVERA@GMAIL.COM",
+  name: "Someone Else",
+  major: "biology",
+  month: "december",
+  days: ["monday"],
+});
 ok("resubmission returns identical {ok:true}", JSON.stringify(again) === '{"ok":true}');
 const rows = (await db.query(`select * from public.nyc_signups`)).rows;
 ok("still one row", rows.length === 1, `got ${rows.length}`);
-ok("answers replaced", rows[0].meeting_month === "december");
+ok("name NOT overwritten", rows[0].name === "Sam Rivera", rows[0].name);
+ok("major NOT overwritten", rows[0].major === "computer_science", rows[0].major);
+ok("meeting_month NOT overwritten", rows[0].meeting_month === "january", rows[0].meeting_month);
+ok("meet_days NOT overwritten", JSON.stringify(rows[0].meet_days) === JSON.stringify(row.meet_days), JSON.stringify(rows[0].meet_days));
 ok("submissions counted", rows[0].submissions === 2);
+ok("created_at preserved", +new Date(rows[0].created_at) === +new Date(row.created_at));
 
 console.log("\n== Validation ==");
 const cases = [

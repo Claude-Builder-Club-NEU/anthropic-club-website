@@ -514,7 +514,7 @@ lockup for the same reason.
 A full-viewport, one-question-at-a-time form in the manner of a Typeform,
 supplied as a direct instruction. It is one of three chromeless routes,
 alongside /join and /fallfest, which are chromeless for the same reason: no site
-header, no footer, no sticky CTA, just a hairline bar carrying the club lockup
+header and no footer, just a hairline bar carrying the club lockup
 and a close control back to `/events`.
 
 - **Screens.** A welcome screen, five questions, an ending. Each screen owns the

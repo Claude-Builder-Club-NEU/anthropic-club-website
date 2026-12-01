@@ -11,7 +11,6 @@ import {
   SlackIcon,
   MailIcon,
   ExternalIcon,
-  ArrowRightIcon,
 } from "./Icons";
 
 /**
@@ -68,10 +67,10 @@ const LinkHub = () => (
     className="border-y border-rule bg-gray-light"
   >
     <div className="mx-auto w-full max-w-6xl px-6 py-10 sm:px-10 lg:px-16">
-      <h2 id="linkhub-heading" className="meta m-0">
+      <h2 id="linkhub-heading" className="sr-only">
         Find us
       </h2>
-      <ul className="mt-5 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
         {LINKS.map(({ href, to, label, hint, Icon }) => {
           const Tag = to ? Link : "a";
           const props = to
@@ -81,19 +80,19 @@ const LinkHub = () => (
           <li key={label}>
             <Tag
               {...props}
-              className="link-card flex items-center gap-3 rounded border border-rule bg-paper px-4 py-3.5 no-underline"
+              className="link-card flex items-center gap-3 rounded-lg border border-rule bg-paper px-4 py-4 no-underline"
             >
-              <span className="text-coral-text">
-                <Icon />
+              <span className="link-card__icon">
+                <Icon width={18} height={18} />
               </span>
               <span className="min-w-0">
-                <span className="block font-display text-small font-medium text-ink">
+                <span className="link-card__label block text-ink">
                   {label}
                 </span>
-                <span className="block text-meta text-gray-text">{hint}</span>
+                <span className="link-card__hint block text-gray-text">{hint}</span>
               </span>
               <span className="ml-auto text-gray-text">
-                {to ? <ArrowRightIcon width={14} height={14} /> : <ExternalIcon />}
+                <ExternalIcon />
               </span>
             </Tag>
           </li>

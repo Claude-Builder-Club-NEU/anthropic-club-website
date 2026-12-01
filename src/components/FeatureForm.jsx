@@ -405,7 +405,7 @@ const FeatureForm = () => {
           up from there.
         </p>
         <div className="pf-actions">
-          <Link className="btn btn--primary" to="/blog">
+          <Link className="btn btn--coral" to="/blog">
             Read the blog
           </Link>
         </div>
@@ -432,10 +432,10 @@ const FeatureForm = () => {
           a time with you.
         </p>
         <div className="pf-actions">
-          <Link className="btn btn--primary" to="/blog">
+          <Link className="btn btn--coral" to="/blog">
             Read the blog
           </Link>
-          <Link className="btn btn--secondary" to="/events">
+          <Link className="btn btn--coral" to="/events">
             See what is coming up
           </Link>
         </div>
@@ -459,7 +459,7 @@ const FeatureForm = () => {
         <div className="pf-actions">
           <button
             type="button"
-            className="btn btn--primary"
+            className="btn btn--coral"
             onClick={start}
             ref={startRef}
           >
@@ -633,7 +633,7 @@ const FeatureForm = () => {
           )}
 
           <div className="pf-actions">
-            <button type="submit" className="btn btn--primary" disabled={sending}>
+            <button type="submit" className="btn btn--coral" disabled={sending}>
               {isLast ? (sending ? "Sending…" : "Send it") : "OK"}
             </button>
 

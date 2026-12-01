@@ -9,8 +9,8 @@
        are commercially licensed and are deliberately NOT used here.
        Poppins and Lora are Anthropic's own published stand-ins (OFL). ------- */
 
-/* JetBrains Mono, latin subset, variable 400-800, OFL. Used only by the NYC
-   campus ribbon, so it is not preloaded: it swaps in below the fold. */
+/* JetBrains Mono, latin subset, variable 400-800, OFL. Used by the Find us
+   cards. Not preloaded: it swaps in after the first paint. */
 @font-face {
   font-family: "JetBrains Mono";
   font-style: normal;
@@ -291,8 +291,8 @@ a {
   justify-content: center;
   /* Icon buttons: flex strips the whitespace between a label and a trailing
      <svg>, so "RSVP on Luma →" set the arrow hard against the m. The site's
-     other two icon buttons, .event-tile__rsvp and .blog-signup__cta, each
-     solved this locally with their own gap; this puts it on the shared class
+     other icon button, .event-tile__rsvp, likewise
+     solves this locally with its own gap; this puts it on the shared class
      so the next one does not have to. A text-only button has a single child,
      where gap does nothing. */
   gap: var(--space-2);
@@ -304,36 +304,6 @@ a {
   border-radius: var(--radius);
   text-decoration: none;
   cursor: pointer;
-}
-
-.btn--primary {
-  color: var(--ink);
-  border: 1px solid var(--ink);
-  background-image: linear-gradient(var(--coral), var(--coral));
-  background-repeat: no-repeat;
-  background-position: 0 0;
-  background-size: 0% 100%;
-  transition: background-size var(--sweep-duration) var(--sweep-ease);
-}
-
-.btn--primary:hover,
-.btn--primary:focus-visible {
-  background-size: 100% 100%;
-}
-
-.btn--secondary {
-  color: var(--ink);
-  border: 1px solid var(--rule);
-  background-image: linear-gradient(var(--gray-light), var(--gray-light));
-  background-repeat: no-repeat;
-  background-position: 0 0;
-  background-size: 0% 100%;
-  transition: background-size var(--sweep-duration) var(--sweep-ease);
-}
-
-.btn--secondary:hover,
-.btn--secondary:focus-visible {
-  background-size: 100% 100%;
 }
 
 /* Filled coral. Ink on coral measures 5.90:1, so the label is readable even
@@ -385,12 +355,9 @@ a {
 /* Under reduced motion the sweep becomes an instant change, not a fade. */
 @media (prefers-reduced-motion: reduce) {
   .sweep,
-  .btn--primary,
-  .btn--secondary,
-  /* --coral was missing here while being the site's most-used CTA: the header,
-     the hero, the sticky bar and the Fall Fest tile all use it. The global
-     rule below already clamps it, but this list is the one that says
-     "instant change, not a fast fade", so it belongs in both. */
+  /* Every button on the site is .btn--coral now. The global rule below
+     already clamps it, but this list is the one that says "instant change,
+     not a fast fade", so it belongs in both. */
   .btn--coral {
     transition: none;
   }
@@ -477,574 +444,184 @@ a {
   }
 }
 
-/* ==========================================================================
-   Interest-form banner — handoff "3b, Blocky arcade"
-   A dark console panel with the Claude Code display type as its graphic.
-
-   TWO DEPARTURES FROM THE HANDOFF, both deliberate:
-
-   1. Typefaces. The handoff specifies Hanken Grotesk, Source Serif 4 and
-      JetBrains Mono, and says to use the project's own faces if it already
-      licenses substitutes for Styrene and Tiempos. This one does: Poppins and
-      Lora, already self-hosted. Loading three more webfonts for one band would
-      cost more than the band is worth. The supplied reference image shows a
-      serif headline, so the headline is Lora rather than the grotesk the
-      written spec names. The mono link uses the system mono stack, which costs
-      nothing; say the word and JetBrains Mono can be self-hosted properly.
-
-   2. CTA hover. The handoff's #B45A3C hover puts the ink label at 3.92:1,
-      under the 4.5:1 floor this project holds to. Hover therefore brightens to
-      brand coral #d97757 (5.90:1) instead of darkening. Rest state is the
-      handoff's #C4795C, unchanged, at 5.47:1.
-
-   Everything else, the layout, spacing, the three background layers and the
-   remaining colours, matches the handoff exactly.
-   ========================================================================== */
-
-/* The design is specified at 1320px wide and 421px tall, a 3.14:1 band. This
-   site's content column is 1024px, so reproducing the spec's pixel values
-   there gave a 1.8:1 block: the heading ran to three lines, the body to four,
-   and the actions wrapped onto two rows.
-
-   Everything inside the band is therefore sized in cqw against the band's own
-   width, which is just the spec's pixel values divided by 1320. The band holds
-   the reference proportions at any width, and the aspect-ratio makes that
-   explicit. Below the stacking breakpoint it reverts to fixed, readable sizes. */
-.ib-wrap {
-  container-type: inline-size;
-}
-
-.ib {
-  --ib-panel: #141413;
-  --ib-headline: #f7f5ef;
-  --ib-body: #b5b3a8;
-  --ib-rule: #3d3d3a;
-  --ib-link-hover: #f0eee6;
-  --ib-cta: #c4795c;
-  --ib-cta-hover: var(--coral);
-
-  position: relative;
-  overflow: hidden;
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: 1fr 35.61cqw; /* 470 / 1320 */
-  align-items: center;
-  gap: 3.03cqw; /* 40 / 1320 */
-  padding: 3.48cqw 3.48cqw 3.48cqw 3.94cqw; /* 46 / 52 */
-  background: var(--ib-panel);
-  border-radius: var(--radius-lg);
-  aspect-ratio: 1320 / 421;
-}
-
-/* The three stacked layers. Static: no motion is introduced here. */
-.ib__dots,
-.ib__glow,
-.ib__scan {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.ib__dots {
-  background-image: radial-gradient(
-    rgba(240, 238, 230, 0.1) 1px,
-    transparent 1px
-  );
-  background-size: 26px 26px;
-}
-
-.ib__glow {
-  background: radial-gradient(
-    680px 420px at 84% 46%,
-    rgba(217, 119, 87, 0.22),
-    transparent 70%
-  );
-}
-
-.ib__scan {
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(240, 238, 230, 0.045) 0 1px,
-    transparent 1px 4px
-  );
-}
-
-.ib__copy {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 1.970cqw;
-}
-
-.ib__heading {
-  margin: 0;
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 5.303cqw;
-  line-height: 0.96;
-  letter-spacing: -0.04em;
-  color: var(--ib-headline);
-  max-width: 14ch;
-  text-wrap: pretty;
-}
-
-.ib__body {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: 1.364cqw;
-  line-height: 1.6;
-  color: var(--ib-body);
-  max-width: 54ch;
-  text-wrap: pretty;
-}
-
-.ib__actions {
-  display: flex;
-  align-items: center;
-  gap: 1.818cqw;
-  flex-wrap: wrap;
-  margin-top: 0.303cqw;
-}
-
-.ib__cta {
+/* Plain text link for a second action beside a button: ink, no box, and
+   underlined only while hovered or focused. */
+.text-link {
   display: inline-flex;
   align-items: center;
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.288cqw;
-  line-height: 1;
-  color: var(--ib-panel);
-  background: var(--ib-cta);
-  padding: 1.288cqw 1.970cqw;
-  border-radius: 0.455cqw;
-  white-space: nowrap;
+  font-size: var(--step-small);
+  font-weight: 500;
+  color: var(--ink);
   text-decoration: none;
-  transition: background-color 0.2s ease-out;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
 }
 
-.ib__cta:hover {
-  background: var(--ib-cta-hover);
-}
-
-.ib__cta:active {
-  transform: scale(0.98);
-}
-
-.ib__cta:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.45);
-}
-
-.ib__ghost {
-  font-family: var(--font-mono);
-  font-size: 1.136cqw;
-  color: var(--ib-body);
-  border-bottom: 1px solid var(--ib-rule);
-  padding-bottom: 0.303cqw;
-  text-decoration: none;
-  transition:
-    color 0.2s ease-out,
-    border-color 0.2s ease-out;
-}
-
-.ib__ghost:hover,
-.ib__ghost:focus-visible {
-  color: var(--ib-link-hover);
-  border-bottom-color: var(--ib-link-hover);
-}
-
-.ib__graphic {
-  position: relative;
-  display: flex;
-  justify-content: flex-end;
-}
-
-/* <picture> is inline and has no intrinsic width, so it has to be laid out
-   explicitly. Without this the img's width:100% resolves against a zero-width
-   parent and the graphic collapses entirely. */
-.ib__graphic picture {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-}
-
-.ib__graphic img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ib__cta,
-  .ib__ghost {
-    transition: none;
-  }
-}
-
-/* Below the handoff's ~1000px guidance the band stacks and the graphic sits
-   under the copy. The aspect lock and the cqw sizing both come off here:
-   holding a 3.14:1 ratio on a phone would shrink the copy to nothing, and the
-   handoff's own responsive note says to step the headline down instead. */
-@media (max-width: 1023px) {
-  .ib {
-    grid-template-columns: 1fr;
-    aspect-ratio: auto;
-    padding: 40px 32px;
-    gap: var(--space-8);
-  }
-
-  .ib__copy {
-    gap: 22px;
-  }
-
-  .ib__heading {
-    font-size: clamp(2.5rem, 1.1rem + 3.6vw, 3.25rem);
-  }
-
-  .ib__body {
-    font-size: var(--step-body);
-  }
-
-  .ib__cta {
-    font-size: var(--step-small);
-    padding: 15px 22px;
-    border-radius: 6px;
-  }
-
-  .ib__ghost {
-    font-size: var(--step-meta);
-    padding-bottom: 4px;
-  }
-
-  .ib__actions {
-    gap: 20px;
-    margin-top: 4px;
-  }
-
-  .ib__graphic {
-    justify-content: flex-start;
-  }
-
-  .ib__graphic picture {
-    max-width: 380px;
-  }
-}
-
-@media (max-width: 639px) {
-  .ib {
-    padding: 32px 24px;
-  }
-
-  .ib__graphic picture {
-    max-width: 100%;
-  }
+.text-link:hover,
+.text-link:focus-visible {
+  text-decoration: underline;
 }
 
 /* ==========================================================================
-   NYC campus ribbon (components/NycBanner.jsx)
+   Homepage promo cards: NYC and "Build with us", side by side
+   (components/NycBanner.jsx, components/InterestBanner.jsx).
 
-   Meant to look nothing like the .ib band under it: a full-bleed golden hour
-   scene, centred copy, and JetBrains Mono for all of its type. The artwork
-   (NycSkyline.jsx) carries its own grain; the shade layer here only darkens
-   the middle enough for cream type to clear 4.5:1 over the brightest sky.
+   Two cards built the same way: a full-bleed drawn city (CityScene.jsx),
+   title and paragraph in the coral sky, button and link on the dark water.
    ========================================================================== */
 
-.nyc-band {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  min-height: 420px;
-  margin-bottom: var(--space-6);
-  padding: 52px 32px 140px;
-  border-radius: var(--radius-lg);
-  background: #24192a;
-  text-align: center;
+.home-bands {
+  display: grid;
+  gap: var(--space-6);
 }
 
-.nyc-band__art {
+@media (min-width: 900px) {
+  .home-bands {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.scene-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 38rem;
+  border-radius: var(--radius-lg);
+  background: var(--ink);
+  color: #faf7f0;
+}
+
+.scene-card__art {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
-  z-index: -2;
-}
-
-.nyc-band__shade {
-  position: absolute;
-  inset: 0;
   z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(
-    60% 62% at 50% 38%,
-    rgba(36, 25, 42, 0.55),
-    rgba(36, 25, 42, 0) 72%
-  );
 }
 
-.nyc-band__copy {
+.scene-card__body {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  max-width: 40rem;
+  align-items: flex-start;
+  padding: var(--space-8) var(--space-8) var(--space-6);
 }
 
-.nyc-band__heading {
-  margin: 0;
-  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-  font-weight: 800;
-  font-size: clamp(1.9rem, 1.1rem + 2.9vw, 3.25rem);
-  line-height: 1.08;
-  letter-spacing: -0.04em;
-  color: #fff6ea;
-  text-wrap: balance;
-  text-shadow: 0 2px 18px rgba(36, 25, 42, 0.45);
+.scene-card h2 {
+  color: #fffaf4;
 }
 
-.nyc-band__body {
-  margin: 0;
-  max-width: 52ch;
-  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-  font-size: 0.9375rem;
-  line-height: 1.65;
-  color: #fbe3c4;
-  text-wrap: pretty;
-  text-shadow: 0 1px 10px rgba(36, 25, 42, 0.6);
+/* White on the darkened top of the sky. */
+.scene-card p {
+  margin: var(--space-4) 0 0;
+  max-width: 42ch;
+  color: #fff1e6;
 }
 
-.nyc-band__actions {
-  margin-top: 6px;
+.scene-card__actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-}
-
-/* NYC pill buttons, shared by the ribbon and the /nyc hero. Ink-purple on
-   cream is 14:1; cream on the ghost's dark ground is 13:1. */
-.nyc-pill {
-  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 14px 28px;
-  border-radius: 999px;
-  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-  font-weight: 700;
-  font-size: 0.9375rem;
-  line-height: 1;
-  text-decoration: none;
-  transition: background-color 0.2s ease-out, color 0.2s ease-out;
+  gap: var(--space-4) var(--space-6);
+  margin-top: auto;
+  padding-top: var(--space-8);
 }
 
-.nyc-pill--cream {
-  background: #fff6ea;
-  color: #24192a;
-  box-shadow: 0 6px 24px rgba(36, 25, 42, 0.35);
-}
-
-.nyc-pill--cream:hover {
-  background: var(--coral);
-}
-
-.nyc-pill--ghost {
-  border: 1.5px solid rgba(255, 246, 234, 0.75);
-  background: rgba(36, 25, 42, 0.45);
-  color: #fff6ea;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-}
-
-.nyc-pill--ghost:hover {
-  background: rgba(255, 246, 234, 0.16);
-}
-
-.nyc-pill:focus-visible {
-  outline: 3px solid #fff6ea;
-  outline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nyc-pill {
-    transition: none;
-  }
+.scene-card .text-link {
+  color: #faf7f0;
 }
 
 @media (max-width: 639px) {
-  .nyc-band {
-    min-height: 0;
-    padding: 40px 22px 150px;
+  .scene-card {
+    min-height: 36rem;
+  }
+  /* The button and the link stack on a phone, so the city sits higher and
+     the water runs on into the card's own ink below it. */
+  .scene-card__art {
+    height: calc(100% - 56px);
+  }
+  .scene-card__body {
+    padding: var(--space-6);
   }
 }
 
 /* ==========================================================================
    NYC campus hub (pages/Nyc.jsx)
-
-   Built from the site's own parts; these are the only pieces it adds.
+   Built from the homepage's own parts: a paper hero, the two-column text
+   section, hairline-topped columns, and the events row.
    ========================================================================== */
 
-/* Hero: the ribbon's golden hour scene, full bleed. It is pulled up under
-   the floating header by the header's own height, so the frosted bar sits
-   over the dusk sky instead of on a strip of paper. */
-.nyc-hero {
+.nyc-art {
   position: relative;
+  aspect-ratio: 600 / 560;
   overflow: hidden;
-  isolation: isolate;
-  display: flex;
-  justify-content: center;
-  margin-top: calc(-1 * var(--header-h, 72px));
-  min-height: clamp(600px, 92vh, 780px);
-  padding: calc(var(--header-h, 72px) + 72px) 24px 260px;
-  background: #24192a;
-  text-align: center;
+  border-radius: var(--radius-lg);
+  background: var(--ink);
 }
 
-.nyc-hero__art {
+.nyc-art svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
-  z-index: -2;
 }
 
-.nyc-hero__shade {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(
-      55% 50% at 50% 34%,
-      rgba(36, 25, 42, 0.6),
-      rgba(36, 25, 42, 0) 75%
-    ),
-    linear-gradient(180deg, rgba(36, 25, 42, 0.55), rgba(36, 25, 42, 0) 40%);
-}
-
-.nyc-hero__copy {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 22px;
-  max-width: 48rem;
-}
-
-.nyc-hero__heading {
-  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-  font-weight: 800;
-  font-size: clamp(2.5rem, 1.2rem + 5vw, 5rem);
-  line-height: 1.02;
-  letter-spacing: -0.045em;
-  color: #fff6ea;
-  text-wrap: balance;
-  text-shadow: 0 2px 24px rgba(36, 25, 42, 0.55);
-}
-
-.nyc-hero__body {
-  max-width: 50ch;
-  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-  font-size: 1rem;
-  line-height: 1.65;
-  color: #fbe3c4;
-  text-shadow: 0 1px 12px rgba(36, 25, 42, 0.7);
-}
-
-.nyc-hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 6px;
-}
-
-@media (max-width: 639px) {
-  .nyc-hero {
-    min-height: 0;
-    padding: calc(var(--header-h, 72px) + 44px) 20px 210px;
-  }
-}
-
-/* How it starts: four steps under a hairline, numbered in coral text. */
+/* How it starts: four short steps in a grid, a plain number beside each
+   title. */
 .nyc-steps {
   display: grid;
-  gap: var(--space-8);
-  margin: 2.5rem 0 0;
+  gap: var(--space-8) var(--space-12);
+  margin: var(--space-10, 2.5rem) 0 0;
   padding: 0;
   list-style: none;
 }
 
 @media (min-width: 768px) {
   .nyc-steps {
-    grid-template-columns: repeat(4, 1fr);
-    gap: var(--space-6);
+    grid-template-columns: 1fr 1fr;
   }
-}
-
-.nyc-step {
-  padding-top: var(--space-6);
-  border-top: 2px solid var(--ink);
-}
-
-.nyc-step__n {
-  display: block;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: var(--step-2);
-  line-height: 1;
-  color: var(--coral-text);
 }
 
 .nyc-step__title {
-  margin-top: var(--space-4);
+  margin: 0;
+  font-size: 1.1875rem;
+  line-height: 1.3;
 }
 
-/* Icon-only pill (the hero's Instagram link): a circle the same height as
-   the text pills beside it. */
-.nyc-pill--icon {
-  width: 47px;
-  height: 47px;
-  padding: 0;
-}
-
-/* What we'll run: the original flat cards, plus a small coral icon tile
-   and a quiet lift on hover. */
-.nyc-run-card {
-  transition: transform 0.2s var(--sweep-ease),
-    box-shadow 0.2s var(--sweep-ease), border-color 0.2s var(--sweep-ease);
-}
-
-.nyc-run-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--gray-mid);
-  box-shadow: 0 14px 30px -20px rgba(20, 20, 19, 0.35);
-}
-
-.nyc-run-card__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: var(--coral-tint);
+.nyc-step__n {
+  margin-right: 0.5em;
   color: var(--coral-text);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nyc-run-card {
-    transition: none;
-  }
-  .nyc-run-card:hover {
-    transform: none;
-  }
 }
 
 /* "See NYC events" jumps here, so the heading clears the floating header. */
 .nyc-anchor {
   scroll-margin-top: calc(var(--header-h, 72px) + var(--space-6));
+}
+
+/* Find us: a bare coral icon, and the label and handle in JetBrains Mono for
+   a more technical feel. The heading is kept for screen readers only. */
+.link-card__icon {
+  flex: none;
+  display: inline-flex;
+  color: var(--coral-text);
+}
+
+.link-card__label {
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.link-card__hint {
+  margin-top: 2px;
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.75rem;
 }
 
 /* ==========================================================================
@@ -1168,7 +745,7 @@ a {
   background: var(--coral);
   color: var(--ink);
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 500;
   font-size: var(--step-small);
   line-height: 1;
   text-decoration: none;
@@ -1179,7 +756,7 @@ a {
 
 .btn-join:hover,
 .btn-join:focus-visible {
-  background: var(--ink);
+  background: var(--coral-text);
   color: var(--paper);
 }
 
@@ -1512,33 +1089,6 @@ a {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-/* Mobile sticky CTA. The matching body padding is what stops it covering the
-   last line of content or the footer links. */
-.sticky-cta {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
-  background: var(--paper);
-  border-top: 1px solid var(--rule);
-}
-
-body.has-sticky-cta {
-  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
-}
-
-@media (min-width: 768px) {
-  body.has-sticky-cta {
-    padding-bottom: 0;
-  }
 }
 
 /* ==========================================================================
@@ -3181,13 +2731,8 @@ textarea.pf-input {
   min-width: 0;
 }
 
-/* NYC campus rows: a slate-blue rule down the left and a filled tag beside
-   the date. The tag names the campus in words, so colour is not the only cue.
-   Ink on --blue is 6.30:1. */
-.home-event[data-kind="nyc"] {
-  box-shadow: inset 3px 0 0 var(--kind);
-  padding-left: var(--space-4);
-}
+/* NYC campus rows carry a filled tag beside the date, which names the campus
+   in words. No side rule: the row lines up with every other row. */
 
 /* The campus tag on the NYC form's welcome screen, matching the event tag. */
 .pf-eyebrow-nyc {
@@ -4569,36 +4114,6 @@ textarea.pf-input {
   color: var(--gray-mid);
 }
 
-/* Paper on ink, filling to paper on hover: the same reversal .btn--coral makes,
-   pointed the other way because the ground is already dark. */
-.blog-signup__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex: none;
-  padding: var(--space-3) var(--space-6);
-  border: 1px solid var(--paper);
-  border-radius: var(--radius);
-  font-family: var(--font-display);
-  font-size: var(--step-small);
-  font-weight: 500;
-  line-height: 1;
-  color: var(--paper);
-  text-decoration: none;
-  background-image: linear-gradient(var(--paper), var(--paper));
-  background-repeat: no-repeat;
-  background-position: 0 0;
-  background-size: 0% 100%;
-  transition: background-size var(--sweep-duration) var(--sweep-ease),
-    color var(--sweep-duration) var(--sweep-ease);
-}
-
-.blog-signup__cta:hover,
-.blog-signup__cta:focus-visible {
-  background-size: 100% 100%;
-  color: var(--ink);
-}
-
 /* --- The empty state ---------------------------------------------------- */
 
 /* Cannot happen with a post published. It exists so the page can never render a
@@ -5070,7 +4585,7 @@ textarea.pf-input {
 }
 
 /* One button on each side of the slide, centred on its height. A paper square
-   with a hairline in the .btn--secondary vocabulary, so it reads on the ink
+   with a hairline, so it reads on the ink
    slides and the paper ones alike; the ink arrow inside is what carries the
    contrast. 44px is the touch target floor. The hover is an instant tone
    change: a sweep here would put the highlighter on a control it is not
@@ -5552,4 +5067,89 @@ textarea.pf-input {
   content: "";
   position: absolute;
   inset: 0;
+}
+
+/* ==========================================================================
+   Footer (components/Layout.jsx)
+   Opens with an ink sign-off band: a last invitation, then the
+   club's name set as wide as the page, cut off by the band's bottom edge.
+   The link columns below sit on paper as before.
+   ========================================================================== */
+
+.footer-band {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(4rem, 3rem + 4vw, 7rem) var(--space-6) 0;
+  background: var(--ink);
+  text-align: center;
+}
+
+/* Grain over the band, under the type. */
+.footer-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.1;
+  mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.footer-band__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 60rem;
+  margin: 0 auto;
+}
+
+.footer-band__heading {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: var(--paper);
+  text-wrap: balance;
+}
+
+.footer-band__body {
+  margin-top: var(--space-4);
+  color: var(--gray-mid); /* 8.1:1 on ink */
+}
+
+.footer-band .text-link {
+  color: var(--paper);
+}
+
+.footer-band__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+  margin-top: var(--space-8);
+}
+
+.footer-giant {
+  margin: clamp(2.5rem, 2rem + 3vw, 5rem) 0 -0.24em;
+  max-width: none;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 9.6vw;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+  color: var(--coral);
+  user-select: none;
+}
+
+/* On a phone the name stacks onto three big lines instead of shrinking. */
+@media (max-width: 639px) {
+  .footer-giant {
+    font-size: 21vw;
+    line-height: 0.9;
+    white-space: normal;
+  }
 }

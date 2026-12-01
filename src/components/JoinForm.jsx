@@ -13,7 +13,13 @@ import {
   validateName,
   validateOne,
 } from "../lib/join";
-import { upcoming, formatEventTimeRange, rsvpLabel } from "../lib/events";
+import {
+  upcoming,
+  formatEventTimeRange,
+  rsvpLabel,
+  EVENT_TZ,
+  useEventClock,
+} from "../lib/events";
 import { track } from "../lib/analytics";
 import { ArrowRightIcon } from "./Icons";
 
@@ -262,19 +268,19 @@ const JoinForm = () => {
    * next event of any kind, because a printed QR code outlives the day it was
    * printed for and a real upcoming event beats a dead link to a past one.
    *
-   * Build-time data, so this is resolved during the prerender and the ending
-   * screen ships in the HTML. `upcoming()` reads `new Date()` at call time,
-   * which during the prerender is the build clock; the site rebuilds hourly
-   * from the calendar, so it does not drift.
+   * Resolved during the prerender from the build's clock, so the ending screen
+   * ships in the HTML, then re-cut against the real time after mount, so an
+   * event that has ended since the last deploy is never offered.
    */
+  const now = useEventClock();
   const nextEvent = useMemo(() => {
-    const events = upcoming();
+    const events = upcoming(now);
     return (
       events.find((e) => /info\s*session/i.test(e.title || "")) ||
       events[0] ||
       null
     );
-  }, []);
+  }, [now]);
 
   // Move focus to whatever the new screen is asking for. Gated on `moved` so
   // the first paint leaves the page alone: stealing focus on load would scroll
@@ -374,7 +380,7 @@ const JoinForm = () => {
           and we will add you to the list by hand.
         </p>
         <div className="pf-actions">
-          <Link className="btn btn--primary" to="/events">
+          <Link className="btn btn--coral" to="/events">
             See what is coming up
           </Link>
         </div>
@@ -400,6 +406,7 @@ const JoinForm = () => {
                 weekday: "long",
                 month: "long",
                 day: "numeric",
+                timeZone: EVENT_TZ,
               })}
               , {formatEventTimeRange(nextEvent)}
               {nextEvent.location ? `, ${nextEvent.location}` : ""}.
@@ -407,7 +414,7 @@ const JoinForm = () => {
             <div className="pf-actions">
               {rsvp && (
                 <a
-                  className="btn btn--primary"
+                  className="btn btn--coral"
                   href={rsvp}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -415,7 +422,7 @@ const JoinForm = () => {
                   {label.full} <ArrowRightIcon width={16} height={16} />
                 </a>
               )}
-              <Link className="btn btn--secondary" to="/events">
+              <Link className="btn btn--coral" to="/events">
                 See the full calendar
               </Link>
             </div>
@@ -427,7 +434,7 @@ const JoinForm = () => {
               calendar just yet.
             </p>
             <div className="pf-actions">
-              <Link className="btn btn--primary" to="/events">
+              <Link className="btn btn--coral" to="/events">
                 See the full calendar
               </Link>
             </div>
@@ -448,7 +455,7 @@ const JoinForm = () => {
         <div className="pf-actions">
           <button
             type="button"
-            className="btn btn--primary"
+            className="btn btn--coral"
             onClick={start}
             ref={startRef}
           >
@@ -579,7 +586,7 @@ const JoinForm = () => {
           )}
 
           <div className="pf-actions">
-            <button type="submit" className="btn btn--primary" disabled={sending}>
+            <button type="submit" className="btn btn--coral" disabled={sending}>
               {isLast
                 ? sending
                   ? "Signing you up…"

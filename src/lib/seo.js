@@ -397,9 +397,20 @@ export function structuredDataFor(route) {
   return blocks;
 }
 
+/**
+ * The URL Netlify actually serves a route at. Every page is built as
+ * `<path>/index.html`, so Netlify answers `/nyc` with a 301 to `/nyc/`;
+ * canonical tags and the sitemap point straight at the final URL instead of at
+ * a redirect.
+ */
+export function servedPath(path) {
+  if (path === "/" || path === "/404" || path.endsWith("/")) return path;
+  return `${path}/`;
+}
+
 /** The <head> contents for a route, as an HTML string. */
 export function headFor(route) {
-  const canonical = `${SITE_ORIGIN}${route.path === "/404" ? "/404" : route.path}`;
+  const canonical = `${SITE_ORIGIN}${servedPath(route.path)}`;
   const esc = (s) =>
     String(s)
       // Collapsed first: a description carrying a newline would otherwise break

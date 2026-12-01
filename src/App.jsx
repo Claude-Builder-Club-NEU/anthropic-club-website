@@ -1,7 +1,6 @@
 import { useEffect } from "react";
-import { Routes, Route, Outlet, useLocation } from "react-router-dom";
+import { Routes, Route, Outlet, useLocation, useNavigate } from "react-router-dom";
 import Layout from "./components/Layout";
-import StickyCta from "./components/StickyCta";
 import Home from "./pages/Home";
 import About from "./pages/About";
 import Events from "./pages/Events";
@@ -30,6 +29,23 @@ import "./App.css";
  * `behavior: "instant"` deliberately — smooth scrolling would be a second
  * motion primitive, and the system allows exactly one.
  */
+/**
+ * Netlify serves each prerendered page at a trailing-slash URL (/nyc/), but
+ * every route, NavLink `end` match and exact path check here is written for
+ * /nyc. Drop the slash in the address bar, without a reload, so those all see
+ * the path they expect.
+ */
+function DropTrailingSlash() {
+  const { pathname, search, hash } = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (pathname.length > 1 && pathname.endsWith("/")) {
+      navigate(`${pathname.replace(/\/+$/, "")}${search}${hash}`, { replace: true });
+    }
+  }, [pathname, search, hash, navigate]);
+  return null;
+}
+
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
@@ -48,19 +64,18 @@ function ScrollToTop() {
 
 /**
  * Every route that wears the site chrome. Layout supplies the header, the
- * footer and the <main> landmark; StickyCta sits inside it exactly where it
- * did before this became a layout route, so its behaviour is unchanged.
+ * footer and the <main> landmark.
  */
 const SiteChrome = () => (
   <Layout>
     <Outlet />
-    <StickyCta />
   </Layout>
 );
 
 function App() {
   return (
     <>
+      <DropTrailingSlash />
       <ScrollToTop />
       <Routes>
         {/* Chromeless on purpose. The pitch flow fills the viewport and asks

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import claudeSpark from "../assets/brand/claude-spark.svg";
 import EventTile from "../components/EventTile";
-import { upcoming, kindOf } from "../lib/events";
+import { upcoming, kindOf, useEventClock } from "../lib/events";
 import { JOIN_PATH } from "../lib/links";
 
 /**
@@ -49,13 +49,13 @@ import { JOIN_PATH } from "../lib/links";
  * date: the card would contradict it. With nothing on the calendar at all it
  * returns null and the join tile takes the whole row.
  */
-function featuredEvent() {
-  const events = upcoming();
+function featuredEvent(now) {
+  const events = upcoming(now);
   return events.find((e) => kindOf(e) === "info") || events[0] || null;
 }
 
 const FallFest = () => {
-  const event = featuredEvent();
+  const event = featuredEvent(useEventClock());
 
   return (
     <div className="ff">

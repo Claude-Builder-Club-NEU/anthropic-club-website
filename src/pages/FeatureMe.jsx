@@ -10,7 +10,9 @@ import FeatureForm from "../components/FeatureForm";
  * the viewport and asks one question at a time, and it exists partly so the
  * sticky "Join the club" CTA does not fight the task. This is not the join
  * flow, and a member arriving from a blog post might reasonably want the header
- * they were just using. Three things decided it anyway:
+ * they were just using. Three things decided it anyway. (The mobile sticky
+ * "Join the club" bar that point 1 refers to was removed from the site in
+ * December 2026; points 2 and 3 still hold on their own.)
  *
  * 1. THE STICKY CTA STILL FIGHTS THE TASK, from the other side. /join is
  *    chromeless because its own last button IS "Join the club", so the sticky
