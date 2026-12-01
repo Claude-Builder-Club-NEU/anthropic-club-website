@@ -13,19 +13,20 @@
  * anyone who views source. That is how Supabase is designed: the key identifies
  * the project, and what it may actually DO is decided by row-level security.
  * supabase/schema.sql enables RLS on both tables and grants the anon role no
- * policy at all, so this key can reach exactly seven functions and nothing else:
+ * policy at all, so this key can reach exactly eight functions and nothing else:
  * current_session, check_in, cast_ballot, poll_results, request_unsubscribe,
- * submit_signup and submit_feature.
+ * submit_signup, submit_feature and submit_showcase.
  *
- * NONE OF THE SEVEN RETURNS A ROSTER, and since the join form shipped that is
+ * NONE OF THE EIGHT RETURNS A ROSTER, and since the join form shipped that is
  * the load-bearing claim rather than a pleasant side effect. public.signups
  * holds a name, an email, a year and a college for everyone who fills in /join,
  * and public.feature_requests holds a name, an email and free text for everyone
- * who fills in /featureme. submit_signup() and submit_feature() both answer
+ * who fills in /featureme, and public.showcase_submissions the same for
+ * /showcase. submit_signup(), submit_feature() and submit_showcase() all answer
  * { ok: true } and nothing else, whether the address was already there or not;
- * supabase/signups.sql calls that the no-oracle rule and both files enforce it
+ * supabase/signups.sql calls that the no-oracle rule and each file enforces it
  * in SQL. The moment any function granted to anon returns a row, a count or an
- * existence check against either table, this comment is a lie and the key stops
+ * existence check against any of them, this comment is a lie and the key stops
  * being safe to publish.
  *
  * THIS LIST IS LOAD-BEARING AND GOES STALE SILENTLY. It was wrong for exactly
