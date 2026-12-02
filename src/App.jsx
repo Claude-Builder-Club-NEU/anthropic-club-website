@@ -16,9 +16,11 @@ import NycJoin from "./pages/NycJoin";
 import Nyc from "./pages/Nyc";
 import FallFest from "./pages/FallFest";
 import FeatureMe from "./pages/FeatureMe";
+import Showcase from "./pages/Showcase";
 import NotFound from "./pages/NotFound";
 import { UNSUBSCRIBE_PATH } from "./lib/unsubscribe";
 import { FEATURE_PATH } from "./lib/feature";
+import { SHOWCASE_PATH } from "./lib/showcase";
 import { JOIN_PATH, NYC_JOIN_PATH, NYC_HUB_PATH } from "./lib/links";
 import "./App.css";
 
@@ -113,6 +115,10 @@ function App() {
             /blog rather than to /, since that is where most readers arrive from
             and what the page is about. */}
         <Route path={FEATURE_PATH} element={<FeatureMe />} />
+
+        {/* Chromeless, the same flow as /featureme with different questions.
+            See pages/Showcase.jsx. */}
+        <Route path={SHOWCASE_PATH} element={<Showcase />} />
 
         <Route element={<SiteChrome />}>
           <Route path="/" element={<Home />} />

@@ -16,6 +16,7 @@ import { faqJsonLd } from "./faq";
 import { SITE_ORIGIN, INSTAGRAM, LINKEDIN, JOIN_PATH, NYC_JOIN_PATH, NYC_HUB_PATH } from "./links";
 import { UNSUBSCRIBE_PATH, UNSUBSCRIBE_SLUG } from "./unsubscribe";
 import { FEATURE_PATH } from "./feature";
+import { SHOWCASE_PATH } from "./showcase";
 
 const SITE_NAME = "Claude Builders Club @ Northeastern";
 const OG_IMAGE = `${SITE_ORIGIN}/og.png`;
@@ -179,6 +180,21 @@ export const ROUTES = [
       "Ask to be interviewed for the Claude Builders Club blog at Northeastern, or to have something you built written up. Six questions, and a board member reads every one.",
     changefreq: "yearly",
     priority: "0.5",
+  },
+  {
+    /**
+     * Claude Showcase submissions.
+     *
+     * noindex, for the /fallfest reason: the page is tied to a dated event and
+     * is shared by link, so it should not compete with the homepage in search
+     * or sit in the sitemap after the showcase is over.
+     */
+    path: SHOWCASE_PATH,
+    file: "showcase/index.html",
+    title: `Claude Showcase | ${SITE_NAME}`,
+    description:
+      "Submit what you're building with Claude to the Claude Builders Club showcase at Northeastern. Seven quick questions.",
+    noindex: true,
   },
   {
     /**
