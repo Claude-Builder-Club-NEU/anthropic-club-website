@@ -4,7 +4,7 @@ date: 2026-12-01
 lead: Two events to close out the semester: an agent-building session for your co-op search this Friday and the Student Showcase next Tuesday. Plus our new home in the AI Makerspace, a new branch in New York, HACK1984 in the news, and the month in Claude.
 excerpt: Build an agent for your co-op search on December 4, demo your builds at the Student Showcase on December 8, our new NYC branch, HACK1984 in the news, and the month in Claude.
 thumb: banner.jpg
-thumbAlt: A magazine-style cover reading The December issue, with a large 04 beside a contents list (Building Agents for Co-op, the Student Showcase, New York, HACK1984 in the news, the month in Claude) and a photo of a presenter at Slideshow Swap.
+thumbAlt: The Slideshow Swap presenters lined up at the front of the room, with the Claude spark in the top-left corner and the Newsletter #4 title over the bottom of the photo.
 ---
 
 ## This week
