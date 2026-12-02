@@ -60,7 +60,7 @@ const call = async (a) => {
 
 const GOOD = {
   name: "Sam Rivera",
-  email: "Sam.Rivera@gmail.com",
+  email: "Sam.Rivera@Northeastern.edu",
   major: "computer_science",
   month: "january",
   days: ["tuesday", "thursday"],
@@ -69,7 +69,7 @@ const GOOD = {
 console.log("\n== Happy path ==");
 ok("valid signup returns {ok:true}", JSON.stringify(await call(GOOD)) === '{"ok":true}');
 const row = (await db.query(`select * from public.nyc_signups`)).rows[0];
-ok("email lowercased", row.email === "sam.rivera@gmail.com", row.email);
+ok("email lowercased", row.email === "sam.rivera@northeastern.edu", row.email);
 ok("non-Northeastern address accepted", Boolean(row));
 ok("days stored as array", JSON.stringify(row.meet_days) === '["thursday","tuesday"]' || row.meet_days.length === 2);
 ok("Boston signups table untouched",
@@ -80,7 +80,7 @@ console.log("\n== Upsert and no oracle ==");
 // (audit finding 4). First submission wins.
 const again = await call({
   ...GOOD,
-  email: "SAM.RIVERA@GMAIL.COM",
+  email: "SAM.RIVERA@NORTHEASTERN.EDU",
   name: "Someone Else",
   major: "biology",
   month: "december",
@@ -101,6 +101,7 @@ const cases = [
   ["empty name", { ...GOOD, name: " " }, "name_required"],
   ["formula name", { ...GOOD, name: "=HYPERLINK()" }, "name_invalid"],
   ["bad email", { ...GOOD, email: "nope" }, "email_invalid"],
+  ["non-Northeastern email", { ...GOOD, email: "sam@gmail.com" }, "email_domain"],
   ["no major", { ...GOOD, major: "" }, "major_required"],
   ["no month", { ...GOOD, month: "" }, "month_required"],
   ["no days", { ...GOOD, days: [] }, "days_required"],

@@ -22,10 +22,10 @@
 --   4. Shape, not membership. Constraints bound lengths and token shape; the
 --      option keys themselves live in src/lib/nycJoin.js.
 --
--- ONE DELIBERATE DIFFERENCE: ANY EMAIL ADDRESS IS ACCEPTED. The NYC form spec
--- asks for an email with plain email validation, not a Northeastern one. If
--- the board later wants to restrict it, add an is_member_email() check inside
--- submit_nyc_signup(), the same way submit_signup() does.
+-- NORTHEASTERN ADDRESSES ONLY (since 2026-12-02). The form first launched
+-- accepting any address; the board asked for the same rule as /join, so
+-- submit_nyc_signup() now calls is_member_email() from schema.sql, exactly as
+-- submit_signup() does. Rows already stored are kept.
 
 create extension if not exists "pgcrypto";
 create extension if not exists "citext";
@@ -110,6 +110,11 @@ begin
   if length(v_email) > 254
      or v_email !~ '^[^@[:space:]]+@[^@[:space:].]+(\.[^@[:space:].]+)+$' then
     return jsonb_build_object('ok', false, 'reason', 'email_invalid');
+  end if;
+
+  -- Northeastern only; the domain list lives in is_member_email() in schema.sql.
+  if not public.is_member_email(v_email) then
+    return jsonb_build_object('ok', false, 'reason', 'email_domain');
   end if;
 
   if v_major !~ '^[a-z0-9_]{1,32}$' then

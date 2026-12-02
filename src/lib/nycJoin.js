@@ -16,20 +16,18 @@
  */
 
 import { rpc, hasBackend } from "./supabase";
-import { normalizeEmail, validateName, validateOne, validateMany, EMAIL_MAX } from "./join";
+import {
+  normalizeEmail,
+  validateEmail,
+  validateName,
+  validateOne,
+  validateMany,
+} from "./join";
 
-export { hasBackend, validateName, validateOne, validateMany };
+export { hasBackend, validateEmail, validateName, validateOne, validateMany };
 
-/** Any well-formed address. The NYC form does not require a Northeastern one. */
-const EMAIL_SHAPE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
-
-export function validateEmail(v) {
-  const clean = normalizeEmail(v);
-  if (!clean) return "Please add your email.";
-  if (clean.length > EMAIL_MAX) return "That address is too long.";
-  if (!EMAIL_SHAPE.test(clean)) return "Check that address and try again.";
-  return "";
-}
+// Email: a Northeastern address, the same rule as the Boston form. It is
+// re-exported from ./join so both forms share one copy of the domain list.
 
 export const MAJORS = [
   { value: "computer_science", label: "Computer Science" },
@@ -60,6 +58,7 @@ const REASONS = {
   name_required: "Please tell us your name.",
   name_invalid: "Please start your name with a letter.",
   email_invalid: "Check that address and try again.",
+  email_domain: "Please use a Northeastern address.",
   major_required: "Pick your major, or Other.",
   month_required: "Pick a month, or Either works.",
   days_required: "Pick at least one day.",
