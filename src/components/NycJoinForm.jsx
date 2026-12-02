@@ -38,7 +38,7 @@ const STEPS = [
   {
     name: "email",
     question: "What's your email?",
-    hint: "Whichever address you check. We'll use it to invite you to the first NYC meeting.",
+    hint: "Your Northeastern address. We'll use it to invite you to the first NYC meeting.",
     type: "email",
     autoComplete: "email",
     validate: validateEmail,

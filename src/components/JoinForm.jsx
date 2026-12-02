@@ -15,6 +15,7 @@ import {
 } from "../lib/join";
 import {
   upcoming,
+  isNyc,
   formatEventTimeRange,
   rsvpLabel,
   EVENT_TZ,
@@ -274,7 +275,8 @@ const JoinForm = () => {
    */
   const now = useEventClock();
   const nextEvent = useMemo(() => {
-    const events = upcoming(now);
+    // This is the Boston list, so a New York session is never offered here.
+    const events = upcoming(now).filter((e) => !isNyc(e));
     return (
       events.find((e) => /info\s*session/i.test(e.title || "")) ||
       events[0] ||
