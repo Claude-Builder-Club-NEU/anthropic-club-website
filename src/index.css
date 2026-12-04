@@ -5478,3 +5478,81 @@ textarea.pf-input {
   max-width: none;
   margin-inline: 0;
 }
+
+/* /setup: the Mac / Windows switch, and the "what it does" line under a
+   snippet. */
+.setupos-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+  padding: var(--space-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  background: var(--gray-light);
+  width: fit-content;
+}
+
+.setupos-switch__label {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--step-small);
+  color: var(--gray-text);
+  padding: 0 var(--space-2);
+}
+
+.setupos-switch__btn {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--step-small);
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+}
+
+.setupos-switch__btn:hover {
+  border-color: var(--coral);
+}
+
+.setupos-switch__btn[aria-pressed="true"] {
+  background: var(--coral);
+  border-color: var(--coral);
+}
+
+/* An Only block is invisible to the prose rhythm: its children space
+   themselves exactly as if they sat in the column directly. */
+.setuponly > * + * {
+  margin-top: var(--space-6);
+}
+
+.snippet__what {
+  max-width: none;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+  font-size: var(--step-small);
+  line-height: 1.55;
+  color: var(--gray-text);
+}
+
+.snippet__whatlabel {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.snippet[data-where="powershell"] .snippet__where::before {
+  background: var(--green);
+}
+
+/* Commands wrap rather than scroll on a narrow screen: the Copy button copies
+   the exact line either way, and a half-hidden command is harder to check. */
+.snippet__code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
