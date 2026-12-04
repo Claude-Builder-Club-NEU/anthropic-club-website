@@ -5153,3 +5153,328 @@ textarea.pf-input {
     white-space: normal;
   }
 }
+
+/* ==========================================================================
+   /setup — the coop-crew setup tutorial (pages/Setup.jsx)
+   Sits inside the blog post shell; everything here is the stepper and the
+   copyable snippets.
+   ========================================================================== */
+
+.setup {
+  margin-top: var(--space-12);
+  scroll-margin-top: calc(var(--header-h, 72px) + var(--space-4));
+}
+
+.setup__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.setuprail ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.setuprail__dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--gray-text);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--step-meta);
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.setuprail__dot:hover {
+  border-color: var(--coral);
+  color: var(--ink);
+}
+
+.setuprail__dot[data-bonus="true"] {
+  border-style: dashed;
+}
+
+.setuprail__dot[data-state="done"] {
+  background: var(--gray-light);
+  border-color: var(--gray-light);
+  color: var(--ink);
+}
+
+.setuprail__dot[data-state="current"] {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: var(--ink);
+}
+
+.setup[data-all="true"] .setuprail__dot {
+  background: var(--paper);
+  border-color: var(--rule);
+  color: var(--gray-text);
+}
+
+.setup__toggle {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--step-meta);
+  color: var(--coral-text);
+  background: none;
+  border: 0;
+  padding: var(--space-1) 0;
+  cursor: pointer;
+}
+
+.setupbar {
+  margin-top: var(--space-4);
+  height: 4px;
+  border-radius: 999px;
+  background: var(--gray-light);
+  overflow: hidden;
+}
+
+.setupbar__fill {
+  height: 100%;
+  background: var(--coral);
+  transition: width 250ms ease;
+}
+
+/* One step. A paper card on a hairline, so it reads as the page's object
+   without becoming the heaviest thing on it. */
+.setupcard {
+  margin-top: var(--space-6);
+  padding: var(--space-8) var(--space-6);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  scroll-margin-top: calc(var(--header-h, 72px) + var(--space-4));
+}
+
+.setupcard[hidden] {
+  display: none;
+}
+
+@media (min-width: 40rem) {
+  .setupcard {
+    padding: var(--space-12) var(--space-12) var(--space-8);
+  }
+}
+
+.setupcard__kicker {
+  color: var(--coral-text);
+}
+
+.setupcard__title {
+  margin-top: var(--space-2);
+  font-size: var(--step-2);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.setupcard__title:focus {
+  outline: none;
+}
+
+.setupcard__body {
+  margin-top: var(--space-6);
+}
+
+/* The card is the column here, so the prose inside it fills the card. */
+.setupcard__body.postprose > * {
+  max-width: none;
+}
+
+.setupcard__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--rule);
+}
+
+.setupcard__nav .btn {
+  margin-left: auto;
+  text-align: left;
+  line-height: 1.3;
+}
+
+.setupcard__nav svg {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+
+.setupcard__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--step-small);
+  color: var(--gray-text);
+  background: none;
+  border: 0;
+  padding: var(--space-2) 0;
+  cursor: pointer;
+}
+
+.setupcard__back:hover {
+  color: var(--ink);
+}
+
+/* --- The copyable snippet ------------------------------------------------ */
+
+.snippet {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  background: var(--gray-light);
+  overflow: hidden;
+}
+
+.snippet__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-display);
+  font-size: var(--step-meta);
+  font-weight: 500;
+}
+
+.snippet__where {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--gray-text);
+}
+
+/* A coloured pip says where the line goes before the words do: ink for the
+   terminal, coral for Claude Code, blue for a Claude chat. */
+.snippet__where::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--ink);
+}
+
+.snippet[data-where="claude"] .snippet__where::before {
+  background: var(--coral);
+}
+
+.snippet[data-where="chat"] .snippet__where::before {
+  background: var(--blue);
+}
+
+.snippet__copy {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--step-meta);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: var(--space-1) var(--space-3);
+  min-width: 4.5rem;
+  cursor: pointer;
+}
+
+.snippet__copy:hover {
+  border-color: var(--coral);
+}
+
+.snippet__code {
+  margin: 0;
+  padding: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--step-small);
+  line-height: 1.6;
+  overflow-x: auto;
+  color: var(--ink);
+}
+
+/* A prompt is prose, so it wraps instead of scrolling sideways. */
+.snippet__code[data-prose="true"] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.snippet__code code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+.setuptip {
+  font-size: var(--step-small);
+  color: var(--gray-text);
+  background: var(--coral-tint);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--space-4);
+}
+
+.setuptip__label {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.setupswitch {
+  font-family: var(--font-display);
+  font-weight: 500;
+  border-top: 1px solid var(--rule);
+  padding-top: var(--space-4);
+}
+
+.setupos {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 40rem) {
+  .setupos {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.setupos__card {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+
+.setupos__name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+
+.setupcard kbd {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  padding: 1px 6px;
+  border: 1px solid var(--gray-mid);
+  border-bottom-width: 2px;
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+/* Inside a card the card is the column, so the prose fills it edge to edge. */
+.setupcard__body.postprose {
+  max-width: none;
+  margin-inline: 0;
+}
