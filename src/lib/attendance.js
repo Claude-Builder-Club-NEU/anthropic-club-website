@@ -203,8 +203,12 @@ export function followUpFor(result) {
  * is what makes "2 sessions to go" legible at a glance.
  * -------------------------------------------------------------------------- */
 
-/** Slots drawn on a card. Eight sessions to a card, one card per term. */
-export const CARD_SLOTS = 8;
+/**
+ * Slots drawn on a card. Five sessions to a card, one card per term; for
+ * fall-2026 the Claude Showcase (Dec 8) is the last one. Keep this in step with
+ * CARD_SIZE in supabase/card-completers.sql, which records who filled a card.
+ */
+export const CARD_SLOTS = 5;
 
 /** "09.10" — the compact date printed under each stamp in the mockup. */
 export function stampDate(iso) {
@@ -225,8 +229,8 @@ export function stampDate(iso) {
  * rows, a 6pm and a 7pm time slot, so anyone who came to one saw a hole where
  * the other sat and their next stamp landed third instead of second.
  *
- * Always CARD_SLOTS wide. A term with only six sessions scheduled still draws
- * eight circles, because the card is a promise about the term rather than a
+ * Always CARD_SLOTS wide. A term with only three sessions scheduled still draws
+ * five circles, because the card is a promise about the term rather than a
  * report on what has been scheduled so far.
  */
 export function toStrip(card = [], now = Date.now()) {
