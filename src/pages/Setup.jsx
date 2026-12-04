@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import claudeSpark from "../assets/brand/claude-spark.svg";
 import { ArrowLeftIcon, ArrowRightIcon } from "../components/Icons";
 
@@ -273,9 +272,7 @@ const STEPS = [
     title: "Set it up from your own CV",
     body: (
       <>
-        <p>
-          Have your CV as a PDF and know where it is.
-        </p>
+        <p>Have your CV as a PDF and its file path ready.</p>
         <div className="setupos">
           <div className="setupos__card">
             <p className="setupos__name">Mac</p>
@@ -300,12 +297,12 @@ const STEPS = [
   {
     id: "stuck",
     rail: "?",
-    kicker: "Done, or stuck?",
-    title: "You're set up",
+    kicker: "Need help?",
+    title: "Stuck?",
     body: (
       <>
         <p>
-          Stuck anywhere? Raise your hand and one of us will come over. The
+          Raise your hand and one of us will come over. The
           repo, with the full README, is at{" "}
           <a
             className="sweep"
@@ -315,13 +312,6 @@ const STEPS = [
           >
             github.com/dudailia/coop-crew
           </a>
-          .
-        </p>
-        <p>
-          Got something working? Show it off at the{" "}
-          <Link className="sweep" to="/showcase">
-            Claude Showcase
-          </Link>
           .
         </p>
       </>
@@ -405,7 +395,7 @@ const Setup = () => {
           </p>
 
           <p className="meta posthead__meta">
-            Building Agents for Co-op · Friday, December 4, 2026 · About 20 min
+            Building Agents for Co-op · Friday, December 4, 2026
           </p>
         </header>
 
