@@ -232,6 +232,19 @@ export const ROUTES = [
   },
   {
     /**
+     * The coop-crew setup tutorial from the "Building Agents for Co-op"
+     * workshop. Indexed: it is a write-up people come back to after the room
+     * empties, the same as a blog post.
+     */
+    path: "/setup",
+    file: "setup/index.html",
+    title: `Set up coop-crew | ${SITE_NAME}`,
+    description:
+      "Step-by-step setup for coop-crew, the AI co-op search crew from the Building Agents for Co-op workshop: install Claude Code, install the crew, and run it on your own CV.",
+    priority: "0.5",
+  },
+  {
+    /**
      * noindex, and deliberately so. This is a working surface for people who
      * are already standing in the room with a code on the screen in front of
      * them. A crawler landing on a check-in form learns nothing about the club,

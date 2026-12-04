@@ -17,6 +17,7 @@ import Nyc from "./pages/Nyc";
 import FallFest from "./pages/FallFest";
 import FeatureMe from "./pages/FeatureMe";
 import Showcase from "./pages/Showcase";
+import Setup from "./pages/Setup";
 import NotFound from "./pages/NotFound";
 import { UNSUBSCRIBE_PATH } from "./lib/unsubscribe";
 import { FEATURE_PATH } from "./lib/feature";
@@ -140,6 +141,9 @@ function App() {
               and hand crawlers a 200 for every typo. */}
           <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="/attendance" element={<Attendance />} />
+          {/* The coop-crew setup guide from the Dec 4 2026 workshop, set in the
+              blog post shell. See pages/Setup.jsx. */}
+          <Route path="/setup" element={<Setup />} />
           {/* Reached only from the newsletter footer. The path is a random
               20-character slug, so it cannot be found by guessing, and the
               route is noindex in lib/seo.js, which also keeps it out of
