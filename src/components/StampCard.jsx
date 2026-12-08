@@ -7,7 +7,7 @@ import { CARD_SLOTS, remainingLabel, toStrip } from "../lib/attendance";
  * one email address, which is the whole identity model: same address next
  * Thursday, same card, no account in between.
  *
- * Eight slots always render, even when the term has fewer sessions scheduled.
+ * CARD_SLOTS (five) slots always render, even when the term has fewer sessions scheduled.
  * The card is a promise about the term rather than a report on the calendar, so
  * a student can see how far they have to go before the dates exist.
  */
